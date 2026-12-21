@@ -22,11 +22,12 @@ html,body{margin:0;padding:0;background:radial-gradient(circle at top,#1a2038 0,
 .iconBtn{width:42px;height:42px;border-radius:13px;border:1px solid var(--stroke);background:var(--card);color:var(--ink);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .card{background:linear-gradient(180deg,#181f35,#13182a);border:1px solid var(--stroke);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 10px 26px #0006}
 .hero{text-align:center}
-.badge{display:inline-block;padding:4px 12px;border-radius:99px;background:#262d47;color:var(--gold);font-size:12px;font-weight:800;border:1px solid #3a4263}
+.badge{display:inline-block;padding:4px 12px;border-radius:99px;background:#262d47;color:var(--gold);font-size:12px;font-weight:800;border:1px solid #3a4263;margin:2px}
+.badge2{background:#1e3a2f;color:#83d6c2;border-color:#2f6b56}
 .title{font-size:20px;font-weight:900;margin:10px 0 4px}
 .sub{color:var(--muted);font-size:13px;line-height:1.7}
-.btnGold{width:100%;border:0;border-radius:16px;padding:14px;margin-top:12px;cursor:pointer;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#1a1406;font:900 16px "Cairo",sans-serif}
-.btnBlue{width:100%;border:0;border-radius:16px;padding:13px;margin-top:10px;cursor:pointer;background:linear-gradient(90deg,#3b8ef3,#2469c8);color:#fff;font:800 15px "Cairo",sans-serif}
+.btnGold{width:100%;border:0;border-radius:16px;padding:14px;margin-top:12px;cursor:pointer;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#1a1406;font:900 16px "Cairo",sans-serif;display:block;text-align:center}
+.btnBlue{width:100%;border:0;border-radius:16px;padding:13px;margin-top:10px;cursor:pointer;background:linear-gradient(90deg,#3b8ef3,#2469c8);color:#fff;font:800 15px "Cairo",sans-serif;display:block;text-align:center}
 .btnSoft{width:100%;border:1px solid var(--stroke);border-radius:14px;padding:11px;margin-top:8px;cursor:pointer;background:var(--card2);color:var(--ink);font:700 14px "Cairo",sans-serif}
 .tabs{display:none}.tabs.on{display:block}
 .langRow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
@@ -75,7 +76,7 @@ input[type=file]{display:none}
 
   <section id="tab-home" class="tabs on">
     <div class="card hero">
-      <span class="badge">مستوى 1 • 🔥 0</span>
+      <div><span class="badge">مستوى 1 • 🔥 0</span><span class="badge badge2">الإصدار 2.1</span></div>
       <div class="title">تحدي دراسي</div>
       <div class="sub">اقرأ كتبك ومترجم نصوصك بصوت طبيعي وبدون إنترنت للأصوات.</div>
       <button class="btnGold" data-go="reader">▶ يلا نبدأ!</button>
@@ -96,7 +97,7 @@ input[type=file]{display:none}
   <section id="tab-reader" class="tabs">
     <div class="card">
       <div class="title">قارئ PDF</div>
-      <label class="btnGold" for="file" style="display:block;text-align:center">📄 فتح ملف PDF</label>
+      <label class="btnGold" for="file">📄 فتح ملف PDF</label>
       <input id="file" type="file" accept="application/pdf">
       <div class="toolbar">
         <button id="readBoth" class="primary" disabled>▶ قراءة اللغتين</button>
@@ -198,27 +199,30 @@ function goTab(name){
 }
 window.goTab=goTab;
 
-document.addEventListener('click',function(e){
-  var el=e.target;
-  while(el&&el!==document){
-    if(el.getAttribute&&el.getAttribute('data-go')){
-      goTab(el.getAttribute('data-go'));
-      return;
-    }
-    el=el.parentNode;
+function bindGoButtons(){
+  var els=document.querySelectorAll('[data-go]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.onclick=function(ev){
+        if(ev&&ev.preventDefault)ev.preventDefault();
+        goTab(el.getAttribute('data-go'));
+      };
+    })(els[i]);
   }
-});
+}
+bindGoButtons();
 
 var allVoices=[];
 function getTTS(){
-  return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TextToSpeech;
+  try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TextToSpeech;}
+  catch(e){return null;}
 }
 function loadVoices(){
   var tts=getTTS();
   var arSel=byId('voiceAr'),enSel=byId('voiceEn');
   if(!arSel||!enSel)return;
   arSel.innerHTML='';enSel.innerHTML='';
-  if(!tts){
+  if(!tts||typeof tts.getSupportedVoices!=='function'){
     byId('modelStatus').textContent='نطق الجهاز غير متاح — سيتم استخدام نطق المتصفح.';
     return;
   }
@@ -247,7 +251,7 @@ function fillVoices(sel,prefix){
 }
 function nativeSpeak(text,lang,voiceIdx,rate){
   var tts=getTTS();
-  if(tts){
+  if(tts&&typeof tts.speak==='function'){
     return tts.stop().catch(function(){}).then(function(){
       var opts={text:text,lang:lang||'ar-SA',rate:rate||1,pitch:1,volume:1};
       if(voiceIdx!==''&&voiceIdx!=null&&!isNaN(Number(voiceIdx)))opts.voice=Number(voiceIdx);
@@ -277,7 +281,7 @@ function speakTest(lang){
 document.addEventListener('deviceready',loadVoices,false);
 setTimeout(loadVoices,600);
 
-if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='./lib/pdf.worker.min.js';
+if(window.pdfjsLib&&pdfjsLib.GlobalWorkerOptions)pdfjsLib.GlobalWorkerOptions.workerSrc='./lib/pdf.worker.min.js';
 var pdf=null,pageNo=1,playing=false,stopFlag=false,currentMode='both',pageCache={};
 function status(s){byId('status').textContent=s;}
 byId('rate').oninput=function(){byId('rateOut').textContent=Number(byId('rate').value).toFixed(1)+'×';};
