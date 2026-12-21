@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d101b">
+<title>تقنيات الذكاء الاصطناعي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d101b;--card:#161b2e;--card2:#1c2238;--ink:#f6f7fb;--muted:#9aa3b8;
+  --gold:#e2bc6b;--gold2:#f3d38c;--blue:#2f7de1;--stroke:#27304a;--teal:#087e70
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:radial-gradient(circle at top,#1a2038 0,#0d101b 55%);color:var(--ink);font-family:"Cairo",-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:auto;padding:14px 12px 86px}
+.top{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.user{display:flex;align-items:center;gap:10px}
+.avatar{width:44px;height:44px;border-radius:50%;background:#1b2440;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--gold);font-size:16px}
+.user h1{font-size:16px;margin:0;font-weight:900}
+.user small{color:var(--muted);font-size:12px}
+.iconBtn{width:42px;height:42px;border-radius:13px;border:1px solid var(--stroke);background:var(--card);color:var(--ink);font-size:18px;display:flex;align-items:center;justify-content:center}
+.card{background:linear-gradient(180deg,#181f35,#13182a);border:1px solid var(--stroke);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 10px 26px #0006}
+.hero{text-align:center}
+.badge{display:inline-block;padding:4px 12px;border-radius:99px;background:#262d47;color:var(--gold);font-size:12px;font-weight:800;border:1px solid #3a4263}
+.title{font-size:20px;font-weight:900;margin:10px 0 4px}
+.sub{color:var(--muted);font-size:13px;line-height:1.7}
+.btnGold{width:100%;border:0;border-radius:16px;padding:14px;margin-top:12px;cursor:pointer;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#1a1406;font:900 16px "Cairo",sans-serif}
+.btnBlue{width:100%;border:0;border-radius:16px;padding:13px;margin-top:10px;cursor:pointer;background:linear-gradient(90deg,#3b8ef3,#2469c8);color:#fff;font:800 15px "Cairo",sans-serif}
+.btnSoft{width:100%;border:1px solid var(--stroke);border-radius:14px;padding:11px;margin-top:8px;cursor:pointer;background:var(--card2);color:var(--ink);font:700 14px "Cairo",sans-serif}
+.tabs{display:none}.tabs.on{display:block}
+.langRow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+select,input[type=range]{font-family:"Cairo",sans-serif}
+select{flex:1;background:var(--card2);color:var(--ink);border:1px solid var(--stroke);border-radius:12px;padding:10px;font:700 13px "Cairo",sans-serif;max-width:100%}
+.swap{width:44px;height:42px;border-radius:12px;border:1px solid var(--stroke);background:var(--card2);color:var(--gold);font-size:18px}
+textarea{width:100%;min-height:110px;resize:vertical;border-radius:16px;border:1px solid var(--stroke);background:#111627;color:var(--ink);padding:13px;font:600 15px "Cairo",sans-serif;line-height:1.7}
+.out{min-height:100px;border-radius:16px;border:1px solid var(--stroke);background:#111627;padding:13px;margin-top:10px;font-size:15px;line-height:1.8;white-space:pre-wrap}
+.rowBtns{display:flex;gap:8px;margin-top:10px}
+.rowBtns button{flex:1;border:1px solid var(--stroke);border-radius:12px;padding:10px;background:var(--card2);color:var(--ink);font:700 12px "Cairo",sans-serif}
+.status{color:var(--gold);font-size:12px;margin-top:8px;min-height:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.toolbar button{flex:1;min-width:96px;border:1px solid var(--stroke);border-radius:12px;padding:10px;background:var(--card2);color:var(--ink);font:700 12px "Cairo",sans-serif}
+.toolbar button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.voicebox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#141a2d;border:1px solid var(--stroke);border-radius:16px;padding:12px;margin:10px 0}
+.voicefield{display:flex;flex-direction:column;gap:6px;min-width:180px;flex:1}
+.voicefield label{font-size:12px;color:var(--muted)}
+.rate{display:flex;align-items:center;gap:8px;flex:1;min-width:180px}
+.rate input{width:100%;accent-color:var(--gold)}
+.viewer{background:#0b0e18;border:1px solid var(--stroke);border-radius:18px;padding:6px;min-height:220px;display:flex;align-items:center;justify-content:center;overflow:auto}
+.pageWrap{position:relative;line-height:0;max-width:100%}
+#pdfCanvas{display:block;max-width:100%;height:auto;background:#fff}
+#markCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.navPage{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;color:var(--gold);font-weight:800}
+.progress{height:7px;background:#2a3350;border-radius:20px;overflow:hidden;margin-top:8px}
+.bar{height:100%;width:0;background:var(--gold);transition:width .2s}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#121728f2;backdrop-filter:blur(8px);border-top:1px solid var(--stroke);display:flex;justify-content:space-around;padding:8px 4px 12px;z-index:20}
+.nav button{background:none;border:0;color:var(--muted);font:700 11px "Cairo",sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 10px;border-radius:12px}
+.nav button.active{color:var(--gold);background:#1d243b}
+.nav span{font-size:19px}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="iconBtn" onclick="goTab('voice')">🎙️</button>
+    <div class="user">
+      <div>
+        <h1>تقنيات الذكاء الاصطناعي</h1>
+        <small>مساء التفوق 🌙</small>
+      </div>
+      <div class="avatar">AI</div>
+    </div>
+  </div>
+
+  <section id="tab-home" class="tabs on">
+    <div class="card hero">
+      <span class="badge">مستوى 1 • 🔥 0</span>
+      <div class="title">تحدي دراسي</div>
+      <div class="sub">اقرأ كتبك ومترجم نصوصك بصوت طبيعي وبدون إنترنت للأصوات.</div>
+      <button class="btnGold" onclick="goTab('reader')">▶ يلا نبدأ!</button>
+    </div>
+    <div class="card">
+      <span class="badge">ابدأ من هنا •</span>
+      <div class="title">قارئ PDF ثنائي اللغة</div>
+      <div class="sub">يقرأ النص الإنجليزي ثم العربي بالتناوب، ويضع خط متابعة أصفر تحت السطر.</div>
+      <button class="btnGold" onclick="goTab('reader')">افتح قارئ PDF ←</button>
+    </div>
+    <div class="card">
+      <div class="title">مترجم النصوص</div>
+      <div class="sub">ترجمة فورية عربي ↔ إنجليزي مع النطق بصوت الجهاز.</div>
+      <button class="btnBlue" onclick="goTab('translate')">افتح المترجم ←</button>
+    </div>
+  </section>
+
+  <section id="tab-reader" class="tabs">
+    <div class="card">
+      <div class="title">قارئ PDF</div>
+      <label class="btnGold" for="file" style="display:block;text-align:center">📄 فتح ملف PDF</label>
+      <input id="file" type="file" accept="application/pdf">
+      <div class="toolbar">
+        <button id="readBoth" class="primary" disabled>▶ قراءة اللغتين</button>
+        <button id="readEn" disabled>▶ English</button>
+        <button id="readAr" disabled>▶ قراءة العربي</button>
+        <button id="previewBtn" disabled>👁 معاينة</button>
+        <button id="stop" disabled>■ إيقاف</button>
+      </div>
+
+      <div class="voicebox">
+        <div class="voicefield">
+          <label>🎙️ الصوت العربي</label>
+          <select id="voiceAr"></select>
+        </div>
+        <div class="voicefield">
+          <label>🎧 الصوت الإنجليزي</label>
+          <select id="voiceEn"></select>
+        </div>
+        <div class="rate">
+          <label>السرعة</label>
+          <input id="rate" type="range" min=".6" max="1.5" step=".1" value="1">
+          <output id="rateOut">1.0×</output>
+        </div>
+        <div id="modelStatus" style="width:100%;font-size:12px;color:var(--gold)">جاري تجهيز أصوات الجهاز…</div>
+      </div>
+
+      <div class="viewer"><div class="pageWrap"><canvas id="pdfCanvas"></canvas><canvas id="markCanvas"></canvas></div></div>
+      <div class="navPage">
+        <button class="btnSoft" id="prev" disabled style="width:auto;margin:0">السابق</button>
+        <span id="pageLabel">صفحة 0 / 0</span>
+        <button class="btnSoft" id="next" disabled style="width:auto;margin:0">التالي</button>
+      </div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div class="status" id="status">اختر ملف PDF للبدء.</div>
+    </div>
+  </section>
+
+  <section id="tab-translate" class="tabs">
+    <div class="card">
+      <div class="title">مترجم النصوص</div>
+      <div class="langRow" style="margin-top:10px">
+        <select id="fromLang">
+          <option value="auto" selected>كشف تلقائي</option>
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+        </select>
+        <button class="swap" onclick="swapLang()">⇄</button>
+        <select id="toLang">
+          <option value="en" selected>English</option>
+          <option value="ar">العربية</option>
+        </select>
+      </div>
+      <textarea id="inputText" placeholder="اكتب أو الصق النص هنا..."></textarea>
+      <div class="rowBtns">
+        <button onclick="clearText()">🧹 مسح</button>
+        <button onclick="speakText('inputText')">🔊 نطق الأصل</button>
+      </div>
+      <button class="btnGold" onclick="doTranslate()">ترجمة فورية</button>
+      <div class="status" id="trStatus">جاهز للترجمة.</div>
+      <div class="out" id="outputText">الترجمة تظهر هنا...</div>
+      <div class="rowBtns">
+        <button onclick="copyOut()">📋 نسخ</button>
+        <button onclick="speakText('outputText')">🔊 نطق الترجمة</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-voice" class="tabs">
+    <div class="card">
+      <div class="title">أصوات الجهاز (Android TTS)</div>
+      <div class="sub">هذه الأصوات مدمجة في هاتفك وتعمل بدون إنترنت.</div>
+      <button class="btnGold" onclick="speakTest('ar')">▶ تجربة صوت عربي</button>
+      <button class="btnBlue" onclick="speakTest('en')">▶ تجربة صوت إنجليزي</button>
+      <button class="btnSoft" onclick="installTts()">⬇️ تثبيت أصوات Google</button>
+    </div>
+  </section>
+</div>
+
+<nav class="nav">
+  <button id="nav-home" class="active" onclick="goTab('home')"><span>🏠</span>الرئيسية</button>
+  <button id="nav-reader" onclick="goTab('reader')"><span>📖</span>القارئ</button>
+  <button id="nav-translate" onclick="goTab('translate')"><span>🌐</span>المترجم</button>
+  <button id="nav-voice" onclick="goTab('voice')"><span>🎙️</span>الأصوات</button>
+</nav>
+
+<script src="./lib/pdf.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function goTab(name){
+  document.querySelectorAll('.tabs').forEach(t=>t.classList.remove('on'));
+  $('tab-'+name).classList.add('on');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  $('nav-'+name).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+let allVoices=[];
+function getTTS(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TextToSpeech;}
+async function loadVoices(){
+  const tts=getTTS();
+  const arSel=$('voiceAr'),enSel=$('voiceEn');
+  arSel.innerHTML='';enSel.innerHTML='';
+  if(!tts){
+    $('modelStatus').textContent='نطق الجهاز غير متاح خارج APK — سيتم استخدام نطق المتصفح.';
+    return;
+  }
+  try{
+    const res=await tts.getSupportedVoices();
+    allVoices=(res&&res.voices)||[];
+    const fill=(sel,prefix)=>{
+      let count=0;
+      allVoices.forEach((v,idx)=>{
+        const lang=String(v.lang||'').toLowerCase();
+        if(lang.startsWith(prefix)){
+          const o=document.createElement('option');
+          o.value=String(idx);
+          o.textContent=(v.name||'صوت')+' — '+(v.lang||'');
+          sel.appendChild(o);count++;
+        }
+      });
+      if(!count){const o=document.createElement('option');o.value='';o.textContent='افتراضي الجهاز';sel.appendChild(o);}
+    };
+    fill(arSel,'ar');fill(enSel,'en');
+    $('modelStatus').textContent='أصوات الجهاز جاهزة: '+allVoices.length+' صوت.';
+  }catch(e){
+    $('modelStatus').textContent='تعذر قراءة أصوات الجهاز: '+e.message;
+  }
+}
+async function nativeSpeak(text,lang,voiceIdx,rate){
+  const tts=getTTS();
+  if(tts){
+    await tts.stop().catch(()=>{});
+    const opts={text,lang:lang||'ar-SA',rate:rate||1,pitch:1,volume:1};
+    if(voiceIdx!==''&&voiceIdx!=null&&!isNaN(Number(voiceIdx)))opts.voice=Number(voiceIdx);
+    await tts.speak(opts);
+    return;
+  }
+  if(!window.speechSynthesis)throw new Error('لا يوجد محرك نطق');
+  return new Promise((resolve,reject)=>{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=lang||'en-US';u.rate=rate||1;
+    u.onend=resolve;
+    u.onerror=e=>reject(new Error(e.error||'speech'));
+    speechSynthesis.speak(u);
+  });
+}
+function installTts(){
+  const tts=getTTS();
+  if(tts&&tts.openInstall)tts.openInstall().catch(()=>{});
+  else alert('افتح إعدادات الهاتف وثبّت Google Text-to-Speech.');
+}
+async function speakTest(lang){
+  const voice=lang==='ar'?$('voiceAr').value:$('voiceEn').value;
+  const text=lang==='ar'?'مرحباً، هذا اختبار للصوت العربي.':'Hello, this is an English voice test.';
+  try{await nativeSpeak(text,lang==='ar'?'ar-SA':'en-US',voice,Number($('rate').value));}
+  catch(e){alert('تعذر النطق: '+e.message);}
+}
+if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TextToSpeech){
+  document.addEventListener('deviceready',loadVoices,false);
+  setTimeout(loadVoices,600);
+}
+
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='./lib/pdf.worker.min.js';
+let pdf=null,pageNo=1,playing=false,stopFlag=false,currentMode='both',pageCache=new Map();
+function status(s){$('status').textContent=s}
+$('rate').oninput=()=>$('rateOut').textContent=Number($('rate').value).toFixed(1)+'×';
+function controls(on){
+  ['readBoth','readEn','readAr','stop','previewBtn'].forEach(id=>$(id).disabled=!on);
+  $('prev').disabled=!on||pageNo<=1;
+  $('next').disabled=!on||pageNo>=pdf.numPages;
+}
+async function renderPage(n){
+  pageNo=n;
+  const p=await pdf.getPage(n),vp=p.getViewport({scale:1.6}),c=$('pdfCanvas'),ctx=c.getContext('2d');
+  c.width=vp.width;c.height=vp.height;
+  $('markCanvas').width=vp.width;$('markCanvas').height=vp.height;
+  await p.render({canvasContext:ctx,viewport:vp}).promise;
+  $('pageLabel').textContent=`صفحة ${n} / ${pdf.numPages}`;
+  clearMark();controls(true);
+}
+function clearMark(){const c=$('markCanvas').getContext('2d');c.clearRect(0,0,$('markCanvas').width,$('markCanvas').height)}
+function drawLine(line,off=0){
+  const c=$('markCanvas'),ctx=c.getContext('2d');clearMark();
+  const x0=off+line.x0,x1=off+line.x1,y0=line.y0,y1=line.y1,h=Math.max(10,y1-y0);
+  ctx.fillStyle='rgba(226,188,107,.22)';ctx.fillRect(x0,y0,x1-x0,h);
+  ctx.strokeStyle='#e2bc6b';ctx.lineWidth=Math.max(3,c.width/480);ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x0,y1+3);ctx.lineTo(x1,y1+3);ctx.stroke();
+}
+const NOISE_RE=[/حقوق\s*الطبع/i,/جميع\s*الحقوق/i,/copyright/i,/all\s+rights\s+reserved/i,/©/i,/\bISBN\b/i,/printed\s+in/i,/^\s*(page\s*)?\d+(\s*page)?\s*$/i,/^\s*صفحة\s*\d+\s*$/i];
+function cleanText(t){return (t||'').normalize('NFKC').replace(/[\u0640\uFE70-\uFEFF]/g,'').replace(/\s+/g,' ').trim();}
+function isNoise(t){const s=cleanText(t);return s.length<2||NOISE_RE.some(r=>r.test(s))||s.replace(/[^\p{L}\p{N}]/gu,'').length<2;}
+async function extractNativeText(n){
+  if(pageCache.has(n))return pageCache.get(n);
+  try{
+    const page=await pdf.getPage(n),vp=page.getViewport({scale:1.6}),tc=await page.getTextContent();
+    const items=[];
+    for(const it of tc.items){
+      const raw=cleanText(it.str);if(!raw)continue;
+      const t0=pdfjsLib.Util.transform(vp.transform,it.transform);
+      const t1=pdfjsLib.Util.transform(vp.transform,[it.transform[0],it.transform[1],it.transform[2],it.transform[3],it.transform[4]+(it.width||0),it.transform[5]]);
+      const fontH=Math.hypot(t0[2],t0[3])||(it.height*vp.scale)||24;
+      const x0=t0[4],y=t0[5],x1=t1[4];
+      items.push({str:raw,x0:Math.min(x0,x1),x1:Math.max(x0,x1),y0:y-fontH*.85,y1:y+fontH*.25,baseline:y,fontH});
+    }
+    if(!items.length)return null;
+    items.sort((a,b)=>a.baseline-b.baseline||a.x0-b.x0);
+    const lines=[];
+    for(const it of items){
+      let line=lines.find(l=>Math.abs(l.baseline-it.baseline)<Math.max(8,Math.min(l.fontH,it.fontH)*.55));
+      if(!line){line={baseline:it.baseline,fontH:it.fontH,items:[]};lines.push(line);}
+      line.items.push(it);line.fontH=Math.max(line.fontH,it.fontH);
+    }
+    const mid=vp.width/2,arabicRe=/[\u0600-\u06FF]/,latinRe=/[A-Za-z]/;
+    const built=lines.map(l=>{
+      const avgX=l.items.reduce((s,it)=>s+(it.x0+it.x1)/2,0)/l.items.length;
+      const isRight=avgX>=mid,all=l.items.map(i=>i.str).join(' ');
+      const hasAr=arabicRe.test(all),hasEn=latinRe.test(all);
+      let lang=hasAr&&!hasEn?'ar':(hasEn&&!hasAr?'en':(isRight?'ar':'en'));
+      l.items.sort((a,b)=>lang==='ar'?b.x0-a.x0:a.x0-b.x0);
+      const text=l.items.map(i=>i.str).join(' ').replace(/\s+/g,' ').trim();
+      return {text,lang,isRight,x0:Math.min(...l.items.map(i=>i.x0)),x1:Math.max(...l.items.map(i=>i.x1)),y0:Math.min(...l.items.map(i=>i.y0)),y1:Math.max(...l.items.map(i=>i.y1)),baseline:l.baseline,fontH:l.fontH};
+    }).filter(l=>l.text&&!isNoise(l.text));
+    if(!built.length)return null;
+    const blocks=[];
+    for(const side of [false,true]){
+      const sideLines=built.filter(l=>l.isRight===side).sort((a,b)=>a.baseline-b.baseline);
+      let cur=null;
+      for(const l of sideLines){
+        if(!cur)cur={lang:side?'ar':'en',lines:[l],x0:l.x0,x1:l.x1,y0:l.y0,y1:l.y1,offset:0};
+        else{
+          const gap=l.y0-cur.y1,lh=Math.max(cur.lines[cur.lines.length-1].fontH,l.fontH);
+          if(gap<=lh*2.6){cur.lines.push(l);cur.x0=Math.min(cur.x0,l.x0);cur.x1=Math.max(cur.x1,l.x1);cur.y0=Math.min(cur.y0,l.y0);cur.y1=Math.max(cur.y1,l.y1);}
+          else{blocks.push(cur);cur={lang:side?'ar':'en',lines:[l],x0:l.x0,x1:l.x1,y0:l.y0,y1:l.y1,offset:0};}
+        }
+      }
+      if(cur)blocks.push(cur);
+    }
+    for(const b of blocks)b.text=b.lines.map(l=>l.text).join(' ').replace(/\s+/g,' ').trim();
+    blocks.sort((a,b)=>a.y0-b.y0);
+    const data={blocks,mid,native:true};pageCache.set(n,data);return data;
+  }catch(e){return null;}
+}
+function buildSeq(data,mode){
+  const blocks=data.blocks||[],en=blocks.filter(b=>b.lang==='en'),ar=blocks.filter(b=>b.lang==='ar');
+  if(mode==='en')return en;
+  if(mode==='ar')return ar;
+  const all=[...en,...ar].sort((a,b)=>((a.y0+a.y1)/2)-((b.y0+b.y1)/2));
+  for(let i=0;i<all.length-1;i++){
+    const A=all[i],B=all[i+1],ov=Math.min(A.y1,B.y1)-Math.max(A.y0,B.y0),mh=Math.min(A.y1-A.y0,B.y1-B.y0);
+    if(A.lang==='ar'&&B.lang==='en'&&ov>mh*.3){all[i]=B;all[i+1]=A;}
+  }
+  return all;
+}
+async function sayBlock(b){
+  if(stopFlag)return;
+  const list=b.lines&&b.lines.length?b.lines:[b];
+  drawLine(list[0],b.offset||0);
+  const lang=b.lang==='ar'?'ar':'en';
+  const voice=lang==='ar'?$('voiceAr').value:$('voiceEn').value;
+  await nativeSpeak(b.text,lang==='ar'?'ar-SA':'en-US',voice,Number($('rate').value));
+  clearMark();
+}
+async function read(mode){
+  if(!pdf||playing)return;
+  playing=true;stopFlag=false;currentMode=mode;controls(true);
+  try{
+    for(let n=pageNo;n<=pdf.numPages;n++){
+      if(stopFlag)break;
+      if(n!==pageNo)await renderPage(n);
+      const data=await extractNativeText(n);
+      if(!data){status('تعذر استخراج النص من الصفحة '+n);continue;}
+      const seq=buildSeq(data,mode);
+      for(const b of seq){if(stopFlag)break;await sayBlock(b);}
+      $('bar').style.width=(n/pdf.numPages*100)+'%';
+    }
+    status('اكتملت القراءة.');
+  }catch(e){status('خطأ: '+e.message);}
+  finally{playing=false;controls(!!pdf);}
+}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  stopFlag=true;pageCache.clear();status('جارٍ فتح الملف…');
+  try{
+    pdf=await pdfjsLib.getDocument
