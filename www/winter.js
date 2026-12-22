@@ -1,12 +1,13 @@
-// ===== WINTER.JS — خلفية + أضواء حقيقية + ثلج بطيء =====
+// ===== WINTER.JS — ثلج واقعي + أضواء + خلفية + ثيمات مخصصة =====
 (function() {
   'use strict';
 
   let snowOn = localStorage.getItem('snowOn') !== '0';
   let lightsOn = localStorage.getItem('lightsOn') !== '0';
   let musicOn = localStorage.getItem('musicOn') === '1';
-  let bgMode = localStorage.getItem('bgMode') || 'default'; // default | custom | theme
+  let bgMode = localStorage.getItem('bgMode') || 'default';
   let customBg = localStorage.getItem('customBg') || '';
+  let customThemes = JSON.parse(localStorage.getItem('customThemes') || '[]');
 
   let musicAudio = new Audio('./song.mp3');
   musicAudio.loop = true;
@@ -31,18 +32,18 @@
 
     if (bgMode === 'theme') {
       bgLayer.style.backgroundImage = 'none';
+      bgLayer.style.background = 'var(--bg, #070b1d)';
       overlay.style.background = 'transparent';
       return;
     }
-
     if (bgMode === 'custom' && customBg) {
       bgLayer.style.backgroundImage = `url('${customBg}')`;
+      bgLayer.style.background = '';
       overlay.style.background = 'rgba(5,10,25,0.55)';
       return;
     }
-
-    // default
     bgLayer.style.backgroundImage = `url('./bg.jpg')`;
+    bgLayer.style.background = '';
     overlay.style.background = 'rgba(5,10,25,0.55)';
   }
 
@@ -53,10 +54,7 @@
     inp.onchange = () => {
       let f = inp.files[0];
       if (!f) return;
-      if (f.size > 4000000) {
-        alert('الصورة كبيرة، اختر صورة أصغر');
-        return;
-      }
+      if (f.size > 4000000) { alert('الصورة كبيرة'); return; }
       let r = new FileReader();
       r.onload = e => {
         customBg = e.target.result;
@@ -81,7 +79,7 @@
     addControls();
   };
 
-  // ===== 2. الثلج (بطيء) =====
+  // ===== 2. الثلج الواقعي =====
   function addSnow() {
     let c = document.getElementById('winterSnow');
     if (!c) {
@@ -92,77 +90,78 @@
     }
     c.innerHTML = '';
     if (!snowOn) return;
-    for (let i = 0; i < 45; i++) {
-      let f = document.createElement('div');
-      f.textContent = '❄';
-      f.style.cssText = `
-        position:absolute;top:-20px;
-        left:${Math.random()*100}%;
-        font-size:${6 + Math.random()*12}px;
-        color:#fff;opacity:${0.35 + Math.random()*0.45};
-        animation:winterFall ${14 + Math.random()*12}s linear ${-Math.random()*20}s infinite;
-        text-shadow:0 0 8px rgba(200,230,255,0.8);
+
+    const count = 60;
+
+    for (let i = 0; i < count; i++) {
+      let size = 2 + Math.random() * 6;
+      let flake = document.createElement('div');
+      let left = Math.random() * 100;
+      let duration = 16 + Math.random() * 14;
+      let delay = -Math.random() * 25;
+      let drift = (Math.random() - 0.5) * 40;
+      let opacity = 0.3 + Math.random() * 0.5;
+
+      flake.style.cssText = `
+        position:absolute;
+        top:-10px;
+        left:${left}%;
+        width:${size}px;
+        height:${size}px;
+        background:radial-gradient(circle, #fff 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0) 100%);
+        border-radius:50%;
+        opacity:${opacity};
+        filter:blur(${size > 4 ? 1 : 0.5}px);
+        animation:winterFallReal ${duration}s linear ${delay}s infinite;
+        will-change:transform;
       `;
-      c.appendChild(f);
+      flake.style.setProperty('--drift', drift + 'px');
+      c.appendChild(flake);
     }
   }
 
-  // ===== 3. أضواء حقيقية =====
+  // ===== 3. الأضواء =====
   function addLights() {
     let c = document.getElementById('xmasLights');
     if (!c) {
       c = document.createElement('div');
       c.id = 'xmasLights';
-      c.style.cssText = 'position:fixed;top:0;right:0;left:0;height:80px;pointer-events:none;z-index:9999;overflow:hidden;';
+      c.style.cssText = 'position:fixed;top:0;right:0;left:0;height:90px;pointer-events:none;z-index:9999;overflow:hidden;';
       document.body.appendChild(c);
     }
     c.innerHTML = '';
     if (!lightsOn) return;
 
-    const colors = [
-      '#ff5555', '#ffcc44', '#55ff88', '#55bbff',
-      '#ff66dd', '#ffffff', '#ffaa33', '#66ffee'
-    ];
-    const count = 16;
+    const colors = ['#ff4d4d','#ffd24d','#4dff88','#4dc3ff','#e64dff','#ffffff'];
+    const count = 12;
 
     for (let i = 0; i < count; i++) {
       let color = colors[i % colors.length];
       let left = (i / (count - 1)) * 100;
-      let drop = 18 + Math.sin(i * 1.3) * 14 + Math.random() * 6;
+      let drop = 15 + Math.sin(i * 1.3) * 12;
 
-      // السلك
       let wire = document.createElement('div');
-      wire.style.cssText = `
-        position:absolute;top:0;left:${left}%;
-        width:2px;height:${drop}px;
-        background:rgba(170,200,255,0.35);
-        transform:translateX(-50%);
-      `;
+      wire.style.cssText = `position:absolute;top:0;left:${left}%;width:1px;height:${drop}px;background:rgba(170,200,255,0.3);transform:translateX(-50%);`;
 
-      // المصباح (شكل لمبة حقيقية)
       let bulb = document.createElement('div');
       bulb.style.cssText = `
         position:absolute;top:${drop}px;left:${left}%;
-        width:16px;height:22px;
-        background:radial-gradient(ellipse at 50% 30%, #fff 0%, ${color} 40%, ${color}88 100%);
+        width:10px;height:16px;
+        background:radial-gradient(ellipse at 50% 30%, #fff 0%, ${color} 60%, ${color}aa 100%);
         border-radius:50% 50% 45% 45%;
-        box-shadow:
-          0 0 8px ${color},
-          0 0 16px ${color},
-          0 0 28px ${color},
-          0 0 42px ${color}88;
+        box-shadow:0 0 6px ${color},0 0 12px ${color};
         transform:translateX(-50%);
-        animation:xmasGlow ${1.5 + Math.random()*1.2}s ease-in-out ${-Math.random()*2}s infinite alternate;
+        animation:xmasLight ${3 + Math.random()*2}s ease-in-out ${-Math.random()*3}s infinite alternate;
       `;
 
-      // توهج خفيف على الحائط
       let glow = document.createElement('div');
       glow.style.cssText = `
-        position:absolute;top:${drop+10}px;left:${left}%;
-        width:60px;height:60px;
-        background:radial-gradient(circle, ${color}33 0%, transparent 70%);
+        position:absolute;top:${drop - 6}px;left:${left}%;
+        width:100px;height:100px;
+        background:radial-gradient(circle, ${color}33 0%, ${color}11 40%, transparent 70%);
         transform:translateX(-50%);
         pointer-events:none;
+        animation:xmasGlow ${3 + Math.random()*2}s ease-in-out ${-Math.random()*3}s infinite alternate;
       `;
 
       c.appendChild(wire);
@@ -176,32 +175,88 @@
     let btn = document.getElementById('musicBtn');
     if (btn) btn.textContent = musicOn ? '⏸️ إيقاف الأغنية' : '🎵 تشغيل الأغنية';
   }
-
   function playMusic() {
-    musicAudio.play().then(() => {
-      musicOn = true;
-      localStorage.setItem('musicOn', '1');
-      updateMusicButton();
-    }).catch(() => alert('اضغط مرة ثانية لتشغيل الأغنية'));
+    musicAudio.play().then(() => { musicOn = true; localStorage.setItem('musicOn','1'); updateMusicButton(); })
+      .catch(() => alert('اضغط مرة ثانية لتشغيل الأغنية'));
   }
-
   function pauseMusic() {
-    musicAudio.pause();
-    musicOn = false;
-    localStorage.setItem('musicOn', '0');
-    updateMusicButton();
+    musicAudio.pause(); musicOn = false; localStorage.setItem('musicOn','0'); updateMusicButton();
   }
+  window.toggleMusic = function() { if (musicOn) pauseMusic(); else playMusic(); };
 
-  window.toggleMusic = function() {
-    if (musicOn) pauseMusic();
-    else playMusic();
+  // ===== 5. الثيمات المخصصة =====
+  window.pickCustomTheme = function() {
+    let inp = document.createElement('input');
+    inp.type = 'color';
+    inp.value = '#3b1d63';
+    inp.onchange = () => {
+      let color = inp.value;
+      let name = prompt('اسم الثيم (اختياري)') || 'ثيم ' + (customThemes.length + 1);
+      customThemes.push({name, color});
+      localStorage.setItem('customThemes', JSON.stringify(customThemes));
+      renderThemes();
+      addControls();
+    };
+    inp.click();
   };
 
-  // ===== 5. أزرار التحكم =====
+  window.applyCustomTheme = function(idx) {
+    let t = customThemes[idx];
+    if (!t) return;
+    document.documentElement.style.setProperty('--bg', t.color);
+    document.documentElement.style.setProperty('--card', t.color);
+    document.documentElement.style.setProperty('--card2', t.color);
+    document.documentElement.style.setProperty('--accent', '#ffffff');
+    document.documentElement.style.setProperty('--nav', t.color);
+    document.documentElement.style.setProperty('--txt', '#ffffff');
+    bgMode = 'theme';
+    localStorage.setItem('bgMode', 'theme');
+    applyBackground();
+    renderThemes();
+    addControls();
+  };
+
+  window.deleteCustomTheme = function(idx) {
+    if (!confirm('حذف هذا الثيم؟')) return;
+    customThemes.splice(idx, 1);
+    localStorage.setItem('customThemes', JSON.stringify(customThemes));
+    renderThemes();
+    addControls();
+  };
+
+  function renderThemes() {
+    let grid = document.getElementById('themesGrid');
+    if (!grid) return;
+    const THEMES = [
+      {bg:'#070b1d', card:'#24103f', card2:'#3b1d63', accent:'#b7f34a', nav:'#1c0b33', txt:'#fff'},
+      {bg:'#0a1428', card:'#12233f', card2:'#1b3358', accent:'#ffd166', nav:'#0d1b33', txt:'#fff'},
+      {bg:'#1d0a18', card:'#38142c', card2:'#55203f', accent:'#ff9ecb', nav:'#2a0f22', txt:'#fff'},
+      {bg:'#06180f', card:'#0d2b1a', card2:'#16402a', accent:'#7CFC9A', nav:'#092114', txt:'#fff'},
+      {bg:'#000000', card:'#161616', card2:'#262626', accent:'#ffffff', nav:'#0d0d0d', txt:'#fff'},
+      {bg:'#ffffff', card:'#f2f2f7', card2:'#e3e3ec', accent:'#7c3aed', nav:'#ffffff', txt:'#14141c'},
+      {bg:'#f6efe2', card:'#efe2cb', card2:'#e0cda6', accent:'#a8741a', nav:'#efe2cb', txt:'#3b2d1a'},
+      {bg:'#0d0d1a', card:'#1a1a33', card2:'#25254a', accent:'#00d4ff', nav:'#0a0a15', txt:'#fff'},
+      {bg:'#1a0a0a', card:'#3d1515', card2:'#5c1f1f', accent:'#ff6b6b', nav:'#2a0808', txt:'#fff'},
+      {bg:'#0a1a0a', card:'#1a3d1a', card2:'#1f5c1f', accent:'#4dff88', nav:'#081a08', txt:'#fff'},
+      {bg:'#1a0a1a', card:'#3d153d', card2:'#5c1f5c', accent:'#ff7bff', nav:'#2a082a', txt:'#fff'},
+      {bg:'#1a1a0a', card:'#3d3d15', card2:'#5c5c1f', accent:'#ffff4d', nav:'#2a2a08', txt:'#fff'}
+    ];
+    let base = THEMES.map((t, j) =>
+      `<button class="themeBtn" style="background:linear-gradient(135deg,${t.card2} 50%,${t.accent} 50%)" onclick="window.applyTheme(${j})"></button>`
+    ).join('');
+
+    let custom = customThemes.map((t, j) =>
+      `<button class="themeBtn custom" style="background:${t.color}" onclick="window.applyCustomTheme(${j})" oncontextmenu="window.deleteCustomTheme(${j});return false" title="${t.name}">${t.name[0]}</button>`
+    ).join('');
+
+    grid.innerHTML = base + custom +
+      `<button class="themeBtn add" style="background:linear-gradient(135deg,#666,#999)" onclick="window.pickCustomTheme()" title="إضافة ثيم">＋</button>`;
+  }
+
+  // ===== 6. أزرار التحكم =====
   function addControls() {
     let grid = document.getElementById('themesGrid');
     if (!grid || !grid.parentElement) return;
-
     let box = document.getElementById('winterControls');
     if (!box) {
       box = document.createElement('div');
@@ -209,7 +264,6 @@
       box.style.cssText = 'margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;';
       grid.parentElement.appendChild(box);
     }
-
     box.innerHTML = `
       <button class="btn small" onclick="window.toggleSnow()" style="flex:1">
         ${snowOn ? '❄️ إيقاف الثلج' : '❄️ تشغيل الثلج'}
@@ -229,74 +283,64 @@
     `;
   }
 
-  window.toggleSnow = function() {
-    snowOn = !snowOn;
-    localStorage.setItem('snowOn', snowOn ? '1' : '0');
-    addSnow();
-    addControls();
-  };
+  window.toggleSnow = function() { snowOn = !snowOn; localStorage.setItem('snowOn', snowOn?'1':'0'); addSnow(); addControls(); };
+  window.toggleLights = function() { lightsOn = !lightsOn; localStorage.setItem('lightsOn', lightsOn?'1':'0'); addLights(); addControls(); };
 
-  window.toggleLights = function() {
-    lightsOn = !lightsOn;
-    localStorage.setItem('lightsOn', lightsOn ? '1' : '0');
-    addLights();
-    addControls();
-  };
-
-  // ===== 6. CSS =====
+  // ===== 7. CSS =====
   function addStyles() {
     if (document.getElementById('winterStyles')) return;
     const s = document.createElement('style');
     s.id = 'winterStyles';
     s.textContent = `
-      @keyframes winterFall {
-        0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
-        10% { opacity: 1; } 90% { opacity: 1; }
-        100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+      @keyframes winterFallReal {
+        0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { transform: translateY(110vh) translateX(var(--drift, 0)) rotate(360deg); opacity: 0; }
+      }
+      @keyframes xmasLight {
+        0% { opacity: 0.35; box-shadow: 0 0 4px currentColor, 0 0 8px currentColor; }
+        50% { opacity: 0.55; }
+        100% { opacity: 0.85; box-shadow: 0 0 8px currentColor, 0 0 16px currentColor, 0 0 24px currentColor; }
       }
       @keyframes xmasGlow {
-        0% { opacity: 0.7; filter: brightness(0.85); }
-        100% { opacity: 1; filter: brightness(1.25); }
+        0% { opacity: 0.2; transform: translateX(-50%) scale(0.8); }
+        50% { opacity: 0.35; transform: translateX(-50%) scale(1); }
+        100% { opacity: 0.55; transform: translateX(-50%) scale(1.15); }
       }
-      body {
-        background-color: #050a19 !important;
-        padding-top: 90px !important;
-      }
-      .card {
-        background: rgba(36, 16, 63, 0.75) !important;
-        backdrop-filter: blur(8px);
-      }
+      body { background-color: #050a19 !important; padding-top: 90px !important; }
+      .card { background: rgba(36,16,63,.75) !important; backdrop-filter: blur(8px); }
+      .themeBtn { width:48px; height:48px; border-radius:50%; border:3px solid transparent; cursor:pointer; transition:transform .2s; font-weight:800; color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center; }
+      .themeBtn:active { transform: scale(.9); }
+      .themeBtn.custom { border-color: rgba(255,255,255,.3); }
+      .themeBtn.add { font-size:22px; border-color: rgba(255,255,255,.4); }
     `;
     document.head.appendChild(s);
   }
 
-  // ===== 7. عند اختيار ثيم =====
-  const originalApplyTheme = window.applyTheme;
+  // ===== 8. عند اختيار ثيم =====
+  const origApplyTheme = window.applyTheme;
   window.applyTheme = function(i) {
     bgMode = 'theme';
     localStorage.setItem('bgMode', 'theme');
     applyBackground();
-    if (originalApplyTheme) originalApplyTheme(i);
+    if (origApplyTheme) origApplyTheme(i);
+    renderThemes();
     addControls();
   };
 
-  // ===== 8. التشغيل =====
+  // ===== 9. التشغيل =====
   function init() {
     addStyles();
     applyBackground();
     addSnow();
     addLights();
+    renderThemes();
     addControls();
-    if (musicOn) {
-      musicOn = false;
-      localStorage.setItem('musicOn', '0');
-    }
+    if (musicOn) { musicOn = false; localStorage.setItem('musicOn','0'); }
     updateMusicButton();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
