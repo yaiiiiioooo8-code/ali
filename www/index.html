@@ -11,6 +11,7 @@
 <body>
 <div class="app">
 
+  <!-- الرئيسية -->
   <section id="tab-home">
     <div class="top">
       <div class="topRight">
@@ -22,13 +23,11 @@
       </div>
       <button class="iconBtn" onclick="goTab('account')">👤</button>
     </div>
-
     <div id="jsTest" style="text-align:center;font-size:12px;color:#e2bc6b;margin-bottom:8px">جاري تشغيل التطبيق...</div>
-
     <div class="card hero">
       <div>
         <span class="badge">مستوى 1 • 🔥 0</span>
-        <span class="badge badgeBlue">الإصدار 5.0</span>
+        <span class="badge badgeBlue">الإصدار 6.0</span>
         <span class="badge badgeAdmin hide" id="adminBadge">وضع المسؤول</span>
       </div>
       <div class="heroArt">👩‍🏫</div>
@@ -36,140 +35,112 @@
       <div class="sub">الوزاري ما ينتظر أحد 😄 — ابدأ محاضراتك الآن</div>
       <button class="btnGold" onclick="goTab('lectures')">▶ يلا نبدأ!</button>
     </div>
-
-    <div class="telegram">
-      <div>
-        <b>قناة اديسون</b>
-        <small>ملازم واختبارات تصلك أولاً بأول</small>
-      </div>
-      <button class="tgBtn" onclick="alert('اربط رابط القناة هنا.')">انضم</button>
-    </div>
-
-    <div class="card" style="text-align:center">
-      <span class="badge">ابدأ من هنا •</span>
-      <div class="title">محاضرات المدرسين</div>
-      <div class="sub">شروحات مرتّبة حسب الفصول، وتعمل بدون إنترنت بعد التنزيل.</div>
-      <button class="btnGold" onclick="goTab('lectures')">ادخل المحاضرات ←</button>
-    </div>
   </section>
 
+  <!-- المحاضرات -->
   <section id="tab-lectures" class="hide">
     <div class="top">
-      <div>
-        <h1 style="font-size:22px">المحاضرات</h1>
-        <small>ليلة هادئة 🌙</small>
-      </div>
+      <div><h1 style="font-size:22px">المحاضرات</h1><small>ليلة هادئة 🌙</small></div>
       <div style="display:flex;gap:8px">
         <button class="iconBtn hide" id="addLectureBtn" onclick="openAddModal(null)">＋</button>
         <button class="iconBtn" onclick="refreshLectures()">🔄</button>
       </div>
     </div>
-
-    <div class="bannerGold">
-      <div class="crown">👑</div>
-      <div style="flex:1">
-        <span class="badge">دفعة 2027</span>
-        <b>هل تريد محاضرات 2027؟</b>
-        <small>الاشتراك ⚡ بأسعار رخيصة وبلاش</small>
-      </div>
-      <button class="tgBtn" onclick="alert('اربط رابط الاشتراك هنا.')">اضغط هنا</button>
-    </div>
-
-    <div class="continueCard">
-      <div>
-        <small style="color:var(--muted)">متابعة للمشاهدة</small>
-        <b id="continueTitle" style="display:block;font-size:14px">لا توجد محاضرة حالياً</b>
-      </div>
-      <button class="playCircle" onclick="continuePlay()">▶</button>
-    </div>
-
     <div class="batchRow">
-      <button class="batchBtn active" data-batch="2026" onclick="setBatch('2026')">دفعة 2026 (حلم الـ 100)</button>
-      <button class="batchBtn" data-batch="2025" onclick="setBatch('2025')">دفعة 2025 (أبطال السادس)</button>
+      <button class="batchBtn active" data-batch="2026" onclick="setBatch('2026')">دفعة 2026</button>
+      <button class="batchBtn" data-batch="2025" onclick="setBatch('2025')">دفعة 2025</button>
     </div>
-
     <div class="searchRow">
       <input id="searchInput" placeholder="ابحث باسم المدرس أو المادة..." oninput="searchTeachers()">
       <button class="iconBtn" onclick="searchTeachers()">🔍</button>
     </div>
-
-    <div class="teachersHead">
-      <b>المدرسون</b>
-      <span class="badge" id="teachersCount">0 مدرس</span>
-    </div>
-
+    <div class="teachersHead"><b>المدرسون</b><span class="badge" id="teachersCount">0 مدرس</span></div>
     <div class="teachersGrid" id="teachersGrid"></div>
   </section>
 
+  <!-- حسابي + التحميلات -->
   <section id="tab-account" class="hide">
     <div class="top">
       <h1 style="font-size:22px">حسابي</h1>
       <button class="iconBtn" onclick="goTab('home')">🏠</button>
     </div>
-
     <div class="profileBox">
       <div class="bigAvatar">AI</div>
       <div class="title" style="margin-top:8px">اديسون</div>
       <span class="badge" id="accountModeBadge">حساب مستخدم</span>
     </div>
 
-    <div class="card hide" id="adminPanel">
-      <div class="title" style="font-size:15px;color:var(--gold)">لوحة المسؤول (خاصة بك فقط)</div>
-      <div class="sub">أي محاضرة تضيفها هنا تظهر لجميع المستخدمين، والمستخدمون لا يعدّلون ولا يحذفون.</div>
-      <div class="sub" style="margin-top:8px">GitHub Token (مرة واحدة فقط)</div>
-      <input class="settingInput" id="githubTokenInput" placeholder="ghp_xxxxxxxxxxxx">
-      <button class="btnBlue" onclick="saveToken()">حفظ التوكن</button>
-      <button class="btnGold" onclick="openAddModal(null)">＋ إضافة محاضرة جديدة</button>
-      <button class="btnDanger" onclick="exitAdmin()">🚪 خروج من وضع المسؤول</button>
-      <div class="sub" id="syncStatus" style="margin-top:8px"></div>
-    </div>
-
-    <div class="card" id="enterAdminBox">
-      <div class="title" style="font-size:15px">الدخول كمسؤول</div>
-      <div class="sub">هذا الخيار لك أنت فقط. المستخدمون لا يرون أزرار الإضافة أو التعديل أو الحذف.</div>
-      <button class="btnBlue" onclick="enterAdmin()">🔐 تفعيل وضع المسؤول</button>
-    </div>
-
+    <!-- صندوق التحميلات -->
     <div class="card">
-      <div class="listItem">
+      <div class="listItem" onclick="goTab('downloads')">
         <div>
-          <b>المساحة المستخدمة</b>
-          <small style="display:block;color:var(--muted)">ماكو تنزيلات بعد</small>
-        </div>
-        <div class="listIcon">💾</div>
-      </div>
-      <div class="listItem" onclick="alert('زر التنزيل موجود بجانب كل محاضرة وداخل المشغل.')">
-        <div>
-          <b>التنزيلات</b>
+          <b>التحميلات</b>
           <small style="display:block;color:var(--muted)">الملفات المحفوظة حسب الأستاذ</small>
         </div>
         <div class="listIcon">⬇️</div>
       </div>
+      <div class="listItem">
+        <div>
+          <b>المساحة المستخدمة</b>
+          <small id="storageUsedText" style="display:block;color:var(--muted)">0 MB</small>
+        </div>
+        <div class="listIcon">💾</div>
+      </div>
+    </div>
+
+    <!-- لوحة المسؤول -->
+    <div class="card hide" id="adminPanel">
+      <div class="title" style="font-size:15px;color:var(--gold)">لوحة المسؤول</div>
+      <div class="sub">GitHub Token</div>
+      <input class="settingInput" id="githubTokenInput" placeholder="ghp_xxxxxxxxxxxx">
+      <button class="btnBlue" onclick="saveToken()">حفظ التوكن</button>
+      <button class="btnGold" onclick="openAddModal(null)">＋ إضافة محاضرة</button>
+      <button class="btnDanger" onclick="exitAdmin()">🚪 خروج</button>
+      <div class="sub" id="syncStatus"></div>
+    </div>
+    <div class="card" id="enterAdminBox">
+      <button class="btnBlue" onclick="enterAdmin()">🔐 تفعيل وضع المسؤول</button>
     </div>
   </section>
 
+  <!-- قسم التحميلات الجديد -->
+  <section id="tab-downloads" class="hide">
+    <div class="top">
+      <h1 style="font-size:22px">التحميلات</h1>
+      <button class="iconBtn" onclick="goTab('account')">→</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="batchBtn active" id="dlTabSaved" onclick="renderDownloads('saved')">المحفوظة (<span id="savedCount">0</span>)</button>
+      <button class="batchBtn" id="dlTabProgress" onclick="renderDownloads('progress')">قيد التحميل (<span id="progressCount">0</span>)</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span id="totalStorageLabel" class="badge">0 MB</span>
+      <button onclick="deleteAllDownloads()" style="background:none;border:none;color:#f87171;font-weight:bold">حذف الكل</button>
+    </div>
+    <div id="downloadsList"></div>
+  </section>
+
   <nav class="nav">
-    <button id="nav-home" class="active" data-tab="home" onclick="goTab('home')"><span>🏠</span>الرئيسية</button>
-    <button id="nav-lectures" data-tab="lectures" onclick="goTab('lectures')"><span>📖</span>المحاضرات</button>
-    <button id="nav-account" data-tab="account" onclick="goTab('account')"><span>👤</span>حسابي</button>
+    <button id="nav-home" class="active" onclick="goTab('home')"><span>🏠</span>الرئيسية</button>
+    <button id="nav-lectures" onclick="goTab('lectures')"><span>📖</span>المحاضرات</button>
+    <button id="nav-account" onclick="goTab('account')"><span>👤</span>حسابي</button>
   </nav>
 </div>
 
+<!-- نافذة المدرس -->
 <div class="sheet" id="teacherSheet">
   <div class="sheetHead">
     <div style="display:flex;align-items:center;gap:10px">
-      <div class="teacherAvatar" id="sheetAvatar" style="width:44px;height:44px">👨‍🏫</div>
-      <div>
-        <b id="sheetTeacherName" style="font-size:16px">المدرس</b>
-        <small id="sheetSubject" style="display:block;color:var(--muted)"></small>
-      </div>
+      <div class="teacherAvatar" id="sheetAvatar">👨‍🏫</div>
+      <div><b id="sheetTeacherName">المدرس</b><small id="sheetSubject"></small></div>
     </div>
     <button class="iconBtn" onclick="closeSheet()">✕</button>
   </div>
-  <button class="btnGold hide" id="addLectureForTeacherBtn" onclick="openAddModal(null)" style="margin-bottom:12px">＋ إضافة محاضرة لهذا المدرس</button>
+  <button class="btnGold hide" id="addLectureForTeacherBtn" onclick="openAddModal(null)">＋ إضافة محاضرة</button>
   <div id="teacherLecturesList"></div>
 </div>
 
+<!-- المشغل -->
 <div class="playerOverlay" id="playerOverlay">
   <div class="playerBar">
     <button onclick="closePlayer()">✕ إغلاق</button>
@@ -186,6 +157,7 @@
   </div>
 </div>
 
+<!-- نافذة إضافة محاضرة -->
 <div class="modal" id="addModal">
   <div class="modalBox">
     <h3 id="modalTitle">إضافة محاضرة جديدة</h3>
@@ -195,13 +167,9 @@
       <option value="2026">دفعة 2026</option>
       <option value="2025">دفعة 2025</option>
     </select>
-    <button class="btnGold" onclick="pickLocalVideo()">📁 اختيار فيديو من الهاتف (حتى 200MB)</button>
-    <input type="file" id="localVideoInput" accept="video/*" class="hide" onchange="onLocalVideoChange(event)">
-    <div class="sub" style="text-align:center;margin:8px 0">أو الصق رابط فيديو مباشر</div>
     <input id="lecUrlInput" placeholder="https://...">
-    <div class="progressBox hide" id="uploadProgressBox"><div class="progressFill" id="uploadProgressFill"></div></div>
-    <div class="sub" id="uploadStatus" style="text-align:center"></div>
-    <button class="btnBlue" onclick="saveLecture()">حفظ ونشر لجميع المستخدمين</button>
+    <div class="sub" id="uploadStatus"></div>
+    <button class="btnBlue" onclick="saveLecture()">حفظ ونشر</button>
     <button class="btnSoft" onclick="closeAddModal()">إلغاء</button>
   </div>
 </div>
