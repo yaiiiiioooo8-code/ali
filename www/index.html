@@ -9,6 +9,7 @@
 </head>
 <body>
 
+<!-- شاشة الدخول -->
 <div id="splash">
   <div class="splash-bg"></div>
   <div class="splash-snow" id="splashSnow"></div>
@@ -21,16 +22,19 @@
   </div>
 </div>
 
+<!-- التطبيق -->
 <div id="app" class="hidden">
 
+  <!-- الرئيسية -->
   <section id="home" class="page on">
     <div class="top">
       <div>
         <h1>الذكاء الاصطناعي</h1>
         <small>كروب B ❄️</small>
       </div>
-      <div class="owner-dot" id="ownerDot">👤</div>
+      <div class="owner-dot" id="ownerDot" title="وضع المالك">👤</div>
     </div>
+
     <div class="card clockCard">
       <div class="badge">⏰ عداد الوقت</div>
       <div class="clock" id="clock">--:--:--</div>
@@ -41,6 +45,7 @@
         <button class="btn" onclick="studyReset()">↺ تصفير</button>
       </div>
     </div>
+
     <div class="card quoteCard">
       <div class="badge">💬 اقتباس اليوم</div>
       <div class="quote" id="quoteTxt">«العلم نور»</div>
@@ -49,19 +54,26 @@
       <button class="btn small ownerOnly" onclick="addQuote()">+ إضافة</button>
       <button class="btn small del ownerOnly" onclick="delQuote()">🗑 حذف</button>
     </div>
+
     <div class="card themesCard">
       <div class="badge">🎨 السمات — اختر لونك</div>
       <div class="themesGrid" id="themesGrid"></div>
     </div>
+
     <button class="btn ownerOnly" onclick="linkGithub()">🔑 ربط GitHub</button>
   </section>
 
+  <!-- المواد -->
   <section id="subjectsPage" class="page">
-    <div class="top"><h2>📚 المواد الدراسية</h2><span class="badge" id="num">0 مواد</span></div>
+    <div class="top">
+      <h2>📚 المواد الدراسية</h2>
+      <span class="badge" id="num">0 مواد</span>
+    </div>
     <button class="btn ownerOnly" onclick="addSubject()">+ إضافة مادة</button>
     <div id="list"></div>
   </section>
 
+  <!-- المحاضرات -->
   <section id="lectures" class="page">
     <h2>🎬 المحاضرات</h2>
     <p class="sub">فيديو أو يوتيوب — المشاهدة والتحميل للجميع</p>
@@ -74,22 +86,28 @@
     <div id="lecList"></div>
   </section>
 
+  <!-- أسئلة -->
   <section id="questions" class="page">
-    <h2>❓ أسئلة</h2><p class="sub">سؤال وجواب — التحميل للجميع</p>
+    <h2>❓ أسئلة</h2>
+    <p class="sub">سؤال وجواب — التحميل للجميع</p>
     <div id="fold-questions"></div>
     <button class="btn ownerOnly" onclick="addQA()">+ إضافة سؤال</button>
     <div id="qaList"></div>
   </section>
 
+  <!-- اختبارات -->
   <section id="exams" class="page">
-    <h2>📝 الاختبارات</h2><p class="sub">اختر جوابك: الصح أخضر والغلط أحمر</p>
+    <h2>📝 الاختبارات</h2>
+    <p class="sub">اختر جوابك: الصح أخضر والغلط أحمر</p>
     <div id="fold-exams"></div>
     <button class="btn ownerOnly" onclick="addExam()">+ إضافة سؤال</button>
     <div id="examList"></div>
   </section>
 
+  <!-- تسخيت -->
   <section id="taskheet" class="page">
-    <h2>🔥 تسخيت</h2><p class="sub">صور التسخيت — التحميل للجميع</p>
+    <h2>🔥 تسخيت</h2>
+    <p class="sub">صور التسخيت — التحميل للجميع</p>
     <div id="fold-taskheet"></div>
     <label class="btn ownerOnly">+ رفع صور
       <input type="file" accept="image/*" multiple hidden onchange="uploadImgs(this)">
@@ -97,12 +115,15 @@
     <div id="gallery"></div>
   </section>
 
+  <!-- يوم الفاينل -->
   <section id="finalDay" class="page">
-    <h2>🎓 يوم الفاينل</h2><p class="sub">PDF وفيديوات ويوتيوب — التحميل للجميع</p>
+    <h2>🎓 يوم الفاينل</h2>
+    <p class="sub">PDF وفيديوات ويوتيوب — التحميل للجميع</p>
     <div id="finalList"></div>
     <button class="btn ownerOnly" onclick="addFinalSub()">+ إضافة مادة</button>
   </section>
 
+  <!-- التحميلات -->
   <section id="downloads" class="page">
     <h2>⬇️ التحميلات</h2>
     <p class="sub">الملفات المحملة — تشتغل بدون إنترنت</p>
@@ -110,6 +131,7 @@
     <button class="btn del" onclick="clearDownloads()">🗑 حذف الكل</button>
   </section>
 
+  <!-- شريط التنقل -->
   <nav>
     <div class="on" onclick="showPage('home',this)">⌂<br>الرئيسية</div>
     <div onclick="showPage('subjectsPage',this)">☰<br>المواد</div>
@@ -122,6 +144,7 @@
   </nav>
 </div>
 
+<!-- عارض الصور -->
 <div id="viewer">
   <button class="x" onclick="viewer.style.display='none'">✕</button>
   <img id="viewerImg">
@@ -130,5 +153,6 @@
 
 <script src="./winter.js"></script>
 <script src="./app.js"></script>
+<script src="./patch.js"></script>
 </body>
 </html>
