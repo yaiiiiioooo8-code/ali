@@ -208,7 +208,6 @@ function clearDownloads() {
 async function downloadFile(url, filename, mode){
   try {
     if (mode === 'device') {
-      // للجهاز: نستخدم رابط تحميل عادي
       let a = document.createElement('a');
       a.href = url; a.download = filename; a.click();
       alert('✅ جاي ينزل على الجهاز: ' + filename + '\n📂 شوفه في مجلد Downloads');
@@ -487,4 +486,85 @@ async function uploadToGithub(file, prefix) {
           body: JSON.stringify({ message: 'رفع ' + file.name, content: base64 })
         });
         if (!res.ok) { alert('فشل الرفع: ' + res.status); resolve(null); return; }
-        resolve('https://raw.githubusercontent.com/' + REP
+        resolve('https://raw.githubusercontent.com/' + REPO + '/main/' + path);
+      } catch(e) { alert('خطأ: ' + e.message); resolve(null); }
+    };
+    reader.readAsDataURL(file);
+  });
+}// ===== GitHub Sync =====
+function linkGithub(){ let t = prompt('الصق توكن GitHub:'); if (t) { localStorage.setItem('ghToken', t.trim()); alert('✅ تم الربط'); pushData(); } }
+let pushTimer;
+function pushData(){
+  let token = localStorage.getItem('ghToken');
+  if (!token || !document.body.classList.contains('owner')) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async () => {
+    try {
+      let data = { updated: Date.now(), subjects, lecs, qas, qs, exams, imgs, finalSubs, quotes, secSubjects };
+      let content = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+      let headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
+      let sha;
+      let r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DATA_FILE}`, {headers});
+      if (r.ok) sha = (await r.json()).sha;
+      await fetch(`https://api.github.com/repos/${REPO}/contents/${DATA_FILE}`, {
+        method: 'PUT', headers,
+        body: JSON.stringify({message: 'تحديث البيانات', content, sha})
+      });
+    } catch(e) {}
+  }, 1000);
+}
+async function pullData(){
+  try {
+    let r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/${DATA_FILE}?t=${Date.now()}`, {cache: 'no-store'});
+    if (!r.ok) return;
+    let d = await r.json();
+    if (d.subjects) subjects = d.subjects;
+    if (d.lecs) lecs = d.lecs;
+    if (d.qas) qas = d.qas;
+    if (d.qs) qs = d.qs;
+    if (d.exams) exams = d.exams;
+    if (d.imgs) imgs = d.imgs;
+    if (d.finalSubs) finalSubs = d.finalSubs;
+    if (d.quotes) quotes = d.quotes;
+    if (d.secSubjects) secSubjects = d.secSubjects;
+    localStorage.setItem('subjects', JSON.stringify(subjects));
+    localStorage.setItem('lectures', JSON.stringify(lecs));
+    localStorage.setItem('qas', JSON.stringify(qas));
+    localStorage.setItem('exams', JSON.stringify(exams));
+    localStorage.setItem('taskheetImgs', JSON.stringify(imgs));
+    localStorage.setItem('finalSubs', JSON.stringify(finalSubs));
+    localStorage.setItem('quotes', JSON.stringify(quotes));
+    localStorage.setItem('secSubjects', JSON.stringify(secSubjects));
+    renderAll();
+  } catch(e) {}
+}
+
+// ===== التشغيل =====
+function renderAll(){
+  renderSubjects();
+  drawLecs();
+  drawQAs();
+  drawQs();
+  drawExams();
+  drawImgs();
+  drawFinal();
+  drawFolders();
+  drawQuote();
+  drawStudy();
+  drawDownloads();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initSplash();
+  initOwner();
+  tick();
+  setInterval(tick, 1000);
+  drawStudy();
+  drawQuote();
+  drawDownloads();
+  setInterval(nextQuote, 30000);
+  pullData();
+  renderAll();
+  setTimeout(() => { if (window.restoreWinterState) window.restoreWinterState(); }, 500);
+  setTimeout(() => pushData(), 3000);
+});
