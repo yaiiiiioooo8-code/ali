@@ -120,15 +120,14 @@ function nextQuote() { if (!quotes.length) return; qi = (qi + 1) % quotes.length
 function addQuote() { let q = prompt('اكتب الاقتباس'); if (!q) return; let a = prompt('من قائله؟ (اختياري)') || ''; quotes.push({q, a}); qi = quotes.length - 1; store('quotes', quotes); drawQuote(); }
 function delQuote() { if (!quotes.length) return; quotes.splice(qi, 1); store('quotes', quotes); drawQuote(); }
 
-// ===== التحميلات (بدون نت) =====
-function addToDownloads(localPath, name, type, remoteUrl, realPath, size) {
+// ===== التحميلات =====
+function addToDownloads(localPath, name, type, size, realPath) {
   if (downloads.some(d => d.localPath === localPath)) return;
   downloads.unshift({
     localPath: localPath,
     realPath: realPath || '',
     name: name,
     type: type || 'file',
-    remoteUrl: remoteUrl || '',
     size: size || 0,
     date: Date.now()
   });
@@ -139,10 +138,9 @@ function addToDownloads(localPath, name, type, remoteUrl, realPath, size) {
 function drawDownloads() {
   let el = $('downloadsList'); if (!el) return;
   downloads = JSON.parse(localStorage.getItem('downloads') || '[]');
-  
   let totalSize = downloads.reduce((sum, d) => sum + (d.size || 0), 0);
   let sizeText = totalSize > 0 ? (totalSize / 1048576).toFixed(1) + ' MB' : '0 MB';
-  
+
   let header = `
     <div class="card" style="margin-bottom:14px">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -155,12 +153,12 @@ function drawDownloads() {
       <div style="margin-top:10px;font-size:12px;opacity:.6">${downloads.length} ملف محفوظ</div>
     </div>
   `;
-  
+
   if (!downloads.length) {
     el.innerHTML = header + '<p style="text-align:center;opacity:.6;padding:30px">ماكو تحميلات بعد<br><small>اضغط 💾 داخل التطبيق على أي فيديو أو PDF</small></p>';
     return;
   }
-  
+
   el.innerHTML = header + downloads.map((d, i) => `
     <div class="card" style="padding:14px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -170,7 +168,7 @@ function drawDownloads() {
         </div>
         <button onclick="removeDownload(${i})" style="background:#e53935;color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer">🗑</button>
       </div>
-      ${d.type === 'video' 
+      ${d.type === 'video'
         ? `<video src="${d.localPath}" controls style="width:100%;border-radius:14px"></video>`
         : `<a class="dl" href="${d.localPath}" target="_blank" style="display:block;text-align:center;padding:12px;background:var(--accent);color:#111;border-radius:12px;text-decoration:none;font-weight:800">📄 فتح الملف</a>`
       }
@@ -183,9 +181,7 @@ function removeDownload(i) {
   let dl = JSON.parse(localStorage.getItem('downloads') || '[]');
   let d = dl[i];
   if (d && d.realPath && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-    try {
-      window.Capacitor.Plugins.Filesystem.deleteFile({ path: d.realPath }).catch(() => {});
-    } catch(e) {}
+    try { window.Capacitor.Plugins.Filesystem.deleteFile({ path: d.realPath }).catch(() => {}); } catch(e) {}
   }
   dl.splice(i, 1);
   localStorage.setItem('downloads', JSON.stringify(dl));
@@ -209,19 +205,16 @@ function clearDownloads() {
   drawDownloads();
 }
 
-// ===== تحميل الملف =====
 async function downloadFile(url, filename, mode){
   try {
     if (mode === 'device') {
-      // للجهاز → رابط تحميل عادي (ينزل في Downloads)
+      // للجهاز: نستخدم رابط تحميل عادي
       let a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
+      a.href = url; a.download = filename; a.click();
       alert('✅ جاي ينزل على الجهاز: ' + filename + '\n📂 شوفه في مجلد Downloads');
       return;
     }
-    
+
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
       const Filesystem = window.Capacitor.Plugins.Filesystem;
       let blob = await (await fetch(url)).blob();
@@ -231,23 +224,15 @@ async function downloadFile(url, filename, mode){
         r.onerror = rej;
         r.readAsDataURL(blob);
       });
-      
       let dir = 'DATA';
       let path = 'downloads/' + filename.replace(/[^\w.\-]+/g, '_');
-      
       let result = await Filesystem.writeFile({
-        path: path,
-        data: base64,
-        directory: dir,
-        recursive: true
+        path: path, data: base64, directory: dir, recursive: true
       });
-      
       let fileUrl = result.uri;
       if (window.Capacitor.convertFileSrc) fileUrl = window.Capacitor.convertFileSrc(result.uri);
-      
       let type = filename.match(/\.(mp4|webm|mov|m4v)$/i) ? 'video' : filename.match(/\.pdf$/i) ? 'pdf' : 'file';
-      addToDownloads(fileUrl, filename, type, url, path, blob.size);
-      
+      addToDownloads(fileUrl, filename, type, blob.size, path);
       alert('✅ تم التحميل داخل التطبيق: ' + filename + '\n📱 يشتغل بدون نت');
     } else {
       let a = document.createElement('a'); a.href = url; a.download = filename; a.click();
@@ -502,18 +487,4 @@ async function uploadToGithub(file, prefix) {
           body: JSON.stringify({ message: 'رفع ' + file.name, content: base64 })
         });
         if (!res.ok) { alert('فشل الرفع: ' + res.status); resolve(null); return; }
-        resolve('https://raw.githubusercontent.com/' + REPO + '/main/' + path);
-      } catch(e) { alert('خطأ: ' + e.message); resolve(null); }
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-// ===== GitHub Sync =====
-function linkGithub(){ let t = prompt('الصق توكن GitHub:'); if (t) { localStorage.setItem('ghToken', t.trim()); alert('✅ تم الربط'); pushData(); } }
-let pushTimer;
-function pushData(){
-  let token = localStorage.getItem('ghToken');
-  if (!token || !document.body.classList.contains('owner')) return;
-  clearTimeout(pushTimer);
-  pushTimer = setTimeout(async ()
+        resolve('https://raw.githubusercontent.com/' + REP
