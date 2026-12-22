@@ -29,7 +29,7 @@ var currentTeacherId=null;
 var currentPlayingLecture=null;
 var editingLectureId=null;
 
-// ---------- IndexedDB (للبيانات فقط) ----------
+// ---------- IndexedDB ----------
 function openDB(){return new Promise(function(resolve,reject){var req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=function(e){var db=e.target.result;if(!db.objectStoreNames.contains(STORE_NAME))db.createObjectStore(STORE_NAME,{keyPath:'id'});};req.onsuccess=function(e){resolve(e.target.result);};req.onerror=function(e){reject(e);};});}
 async function saveDownloadRecord(rec){var db=await openDB();return new Promise(function(resolve,reject){var tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(rec);tx.oncomplete=resolve;tx.onerror=reject;});}
 async function getDownloadRecord(id){var db=await openDB();return new Promise(function(resolve,reject){var tx=db.transaction(STORE_NAME,'readonly');var req=tx.objectStore(STORE_NAME).get(id);req.onsuccess=function(){resolve(req.result||null);};req.onerror=reject;});}
@@ -82,7 +82,7 @@ window.saveLecture=saveLecture;
 
 function deleteLecture(lecture){if(!isAdmin)return;if(!confirm('حذف "'+lecture.title+'" لجميع المستخدمين؟'))return;for(var i=0;i<cloudLectures.length;i++)if(cloudLectures[i].id===lecture.id){cloudLectures.splice(i,1);break;}saveCloudLectures().then(function(){var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);renderTeachers(byId('searchInput').value);alert('تم الحذف.');}).catch(function(err){alert('فشل الحذف: '+err.message);});}
 
-// ---------- التنزيل عبر Capacitor Filesystem (للأحجام الكبيرة) ----------
+// ---------- التنزيل عبر Capacitor Filesystem (باستخدام 'DATA' كنص) ----------
 async function downloadLecture(lec){
   if(!lec||!lec.url){alert('لا يوجد رابط');return;}
   var existing=await getDownloadRecord(lec.id);
@@ -90,16 +90,14 @@ async function downloadLecture(lec){
 
   alert('بدأ التنزيل داخل التطبيق... قد يستغرق بعض الوقت.');
   try{
-    // التحقق من توفر Capacitor Filesystem
-    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem){
-      const { Filesystem, Directory } = Capacitor.Plugins;
+    var isCapacitor = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem;
+    const response = await fetch(lec.url);
+    if(!response.ok) throw new Error('فشل الاتصال');
+    const blob = await response.blob();
+
+    if(isCapacitor){
+      const Filesystem = Capacitor.Plugins.Filesystem;
       const fileName = getSafeFileName(lec);
-      
-      const response = await fetch(lec.url);
-      if(!response.ok) throw new Error('فشل الاتصال');
-      const blob = await response.blob();
-      
-      // تحويل Blob إلى Base64
       const reader = new FileReader();
       reader.readAsDataURL(blob);
       reader.onloadend = async () => {
@@ -108,10 +106,9 @@ async function downloadLecture(lec){
           await Filesystem.writeFile({
             path: 'lectures/' + fileName,
             data: base64,
-            directory: Directory.Data,
+            directory: 'DATA',
             recursive: true
           });
-          // حفظ السجل في IndexedDB
           var record={id:lec.id,title:lec.title,url:lec.url,teacherId:lec.teacherId,teacherName:lec.teacherName,size:blob.size,date:new Date().toISOString(),filePath:'lectures/'+fileName};
           await saveDownloadRecord(record);
           alert('✅ تم حفظ المحاضرة في ذاكرة التطبيق وستعمل بدون إنترنت!');
@@ -122,10 +119,6 @@ async function downloadLecture(lec){
         }
       };
     } else {
-      // في حالة عدم توفر Filesystem (متصفح عادي) - حفظ في IndexedDB
-      const response = await fetch(lec.url);
-      if(!response.ok) throw new Error('فشل الاتصال');
-      const blob = await response.blob();
       var record={id:lec.id,title:lec.title,url:lec.url,teacherId:lec.teacherId,teacherName:lec.teacherName,size:blob.size,date:new Date().toISOString(),blob:blob};
       await saveDownloadRecord(record);
       alert('✅ تم حفظ المحاضرة داخل التطبيق وستعمل بدون إنترنت!');
@@ -148,10 +141,10 @@ async function playLecture(lec){
     var record=await getDownloadRecord(lec.id);
     if(record){
       if(record.filePath && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem){
-        const { Filesystem, Directory } = Capacitor.Plugins;
+        const Filesystem = Capacitor.Plugins.Filesystem;
         const file = await Filesystem.readFile({
           path: record.filePath,
-          directory: Directory.Data
+          directory: 'DATA'
         });
         playUrl = 'data:video/mp4;base64,' + file.data;
       } else if(record.blob){
@@ -191,8 +184,8 @@ async function renderDownloads(tab){
       var videoEl=byId('videoEl');
       var playUrl=r.url;
       if(r.filePath && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem){
-        const { Filesystem, Directory } = Capacitor.Plugins;
-        const file = await Filesystem.readFile({path:r.filePath,directory:Directory.Data});
+        const Filesystem = Capacitor.Plugins.Filesystem;
+        const file = await Filesystem.readFile({path:r.filePath,directory:'DATA'});
         playUrl='data:video/mp4;base64,'+file.data;
       } else if(r.blob){
         playUrl=URL.createObjectURL(r.blob);
@@ -203,7 +196,7 @@ async function renderDownloads(tab){
     };
     div.querySelector('[data-del]').onclick=async function(){
       if(r.filePath && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem){
-        try{const { Filesystem, Directory } = Capacitor.Plugins;await Filesystem.deleteFile({path:r.filePath,directory:Directory.Data});}catch(e){}
+        try{const Filesystem = Capacitor.Plugins.Filesystem;await Filesystem.deleteFile({path:r.filePath,directory:'DATA'});}catch(e){}
       }
       await deleteDownloadRecord(r.id);
       updateStorageText();
@@ -219,7 +212,7 @@ async function deleteAllDownloads(){
   var records=await getAllDownloadRecords();
   for(var i=0;i<records.length;i++){
     if(records[i].filePath && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem){
-      try{const { Filesystem, Directory } = Capacitor.Plugins;await Filesystem.deleteFile({path:records[i].filePath,directory:Directory.Data});}catch(e){}
+      try{const Filesystem = Capacitor.Plugins.Filesystem;await Filesystem.deleteFile({path:records[i].filePath,directory:'DATA'});}catch(e){}
     }
     await deleteDownloadRecord(records[i].id);
   }
