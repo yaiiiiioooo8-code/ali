@@ -36,15 +36,38 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
-      - name: Enable Android TTS query
+      - name: Patch AndroidManifest (largeHeap + TTS)
         run: |
-          sed -i 's|</manifest>|<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries></manifest>|' android/app/src/main/AndroidManifest.xml
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's|<application|<application android:largeHeap="true"|' $MANIFEST
+          if ! grep -q "TTS_SERVICE" $MANIFEST; then
+            sed -i 's|</manifest>|<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries></manifest>|' $MANIFEST
+          fi
+          echo "Manifest patched"
+
+      - name: Add Maven mirror (fix 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          allprojects {
+              buildscript {
+                  repositories {
+                      maven { url 'https://maven.aliyun.com/repository/google' }
+                      maven { url 'https://maven.aliyun.com/repository/public' }
+                  }
+              }
+              repositories {
+                  maven { url 'https://maven.aliyun.com/repository/google' }
+                  maven { url 'https://maven.aliyun.com/repository/public' }
+              }
+          }
+          EOF
 
       - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
