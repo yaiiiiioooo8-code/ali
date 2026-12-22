@@ -10,14 +10,13 @@
 :root{
   --bg:#0b0e17;--card:#141a2b;--card2:#1b2238;--ink:#f6f7fb;--muted:#93a0b8;
   --gold:#e2bc6b;--gold2:#f3d38c;--blue:#2f7de1;--stroke:#232c47;
-  --ok:#2ecc71;--danger:#e74c3c;--pink:#d98aa8;
+  --ok:#2ecc71;--danger:#e74c3c;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#0b0e17;color:var(--ink);font-family:"Cairo",-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 .app{max-width:560px;margin:auto;padding:14px 12px 88px;min-height:100vh}
 .hide{display:none!important}
 
-/* الهيدر */
 .top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
 .topRight{display:flex;align-items:center;gap:10px}
 .avatar{width:46px;height:46px;border-radius:50%;background:#1c355f;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:17px}
@@ -25,23 +24,24 @@ html,body{margin:0;padding:0;background:#0b0e17;color:var(--ink);font-family:"Ca
 .top small{color:var(--muted);font-size:12px}
 .iconBtn{width:42px;height:42px;border-radius:14px;border:1px solid var(--stroke);background:var(--card);color:var(--ink);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 
-/* بطاقات */
 .card{background:linear-gradient(180deg,#161d31,#111728);border:1px solid var(--stroke);border-radius:22px;padding:15px;margin-bottom:14px}
-.hero{text-align:center;position:relative}
+.hero{text-align:center}
 .badge{display:inline-block;padding:4px 12px;border-radius:99px;background:#222b45;color:var(--gold);font-size:12px;font-weight:800;border:1px solid #354063;margin:2px}
 .badgeBlue{background:#17325c;color:#8ec5ff;border-color:#29508a}
+.badgeAdmin{background:#3b1d1d;color:#ff9a9a;border-color:#6b2e2e}
 .title{font-size:19px;font-weight:900;margin:8px 0 4px}
 .sub{color:var(--muted);font-size:13px;line-height:1.7}
 .heroArt{margin:10px auto;width:170px;height:120px;border-radius:18px;background:radial-gradient(circle at 50% 40%,#2b3960,#141a2b);display:flex;align-items:center;justify-content:center;font-size:56px;border:1px solid #2e3b60}
 .btnGold{width:100%;border:0;border-radius:16px;padding:13px;margin-top:10px;cursor:pointer;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#1a1406;font:900 15px "Cairo",sans-serif;display:block;text-align:center}
 .btnBlue{width:100%;border:0;border-radius:16px;padding:13px;margin-top:10px;cursor:pointer;background:linear-gradient(90deg,#3b8ef3,#2469c8);color:#fff;font:800 14px "Cairo",sans-serif;display:block;text-align:center}
 .btnSoft{width:100%;border:1px solid var(--stroke);border-radius:14px;padding:10px;margin-top:8px;cursor:pointer;background:var(--card2);color:var(--ink);font:700 13px "Cairo",sans-serif;display:block;text-align:center}
+.btnDanger{width:100%;border:1px solid #6b2e2e;border-radius:14px;padding:10px;margin-top:8px;cursor:pointer;background:#2a1616;color:#ff9a9a;font:700 13px "Cairo",sans-serif;display:block;text-align:center}
+
 .telegram{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#1d5bb8,#2f7de1);border-radius:18px;padding:12px 14px;margin-bottom:14px}
 .telegram b{display:block;font-size:14px}
 .telegram small{font-size:11px;opacity:.9}
 .tgBtn{background:#fff;color:#1b4f9e;border:0;border-radius:99px;padding:7px 14px;font:800 12px "Cairo",sans-serif;cursor:pointer}
 
-/* المحاضرات */
 .bannerGold{background:linear-gradient(135deg,#2b2416,#1a1e2e);border:1px solid #5b4b27;border-radius:20px;padding:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bannerGold .crown{width:56px;height:56px;border-radius:16px;background:#3a2f1d;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--gold);flex-shrink:0}
 .bannerGold b{display:block;font-size:16px;color:#fff}
@@ -58,42 +58,34 @@ html,body{margin:0;padding:0;background:#0b0e17;color:var(--ink);font-family:"Ca
 .teacherCard{background:var(--card);border:1px solid var(--stroke);border-radius:18px;padding:11px;cursor:pointer}
 .teacherTop{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .teacherAvatar{width:46px;height:46px;border-radius:12px;background:#223154;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}
-.teacherAvatar img{width:100%;height:100%;object-fit:cover}
 .teacherCard h4{margin:0;font-size:13px;font-weight:900}
 .subjectTag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;background:#1c3355;color:#8cc2ff;margin-top:3px}
 .lectCount{font-size:11px;color:var(--muted);margin-top:6px}
 
-/* حسابي */
 .profileBox{text-align:center;margin:8px 0 16px}
 .profileBox .bigAvatar{width:82px;height:82px;border-radius:50%;background:#1c355f;border:3px solid var(--gold);margin:auto;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900}
-.themeRow{display:flex;gap:10px;margin-top:10px}
-.themeOption{flex:1;border:2px solid var(--stroke);border-radius:16px;padding:10px;cursor:pointer;text-align:center;font-size:12px;font-weight:800}
-.themeOption.active{border-color:var(--gold);color:var(--gold)}
-.modeRow{display:flex;background:var(--card);border:1px solid var(--stroke);border-radius:14px;padding:4px;margin-top:10px}
-.modeRow button{flex:1;border:0;background:none;color:var(--muted);padding:9px;border-radius:10px;font:700 12px "Cairo",sans-serif;cursor:pointer}
-.modeRow button.active{background:#222b45;color:#fff}
 .listItem{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #1e263d;cursor:pointer}
 .listItem:last-child{border-bottom:0}
 .listIcon{width:38px;height:38px;border-radius:12px;background:#1c2742;display:flex;align-items:center;justify-content:center;font-size:17px}
+.settingInput{width:100%;background:#0d1220;border:1px solid var(--stroke);border-radius:12px;padding:11px;color:#fff;font:600 12px "Cairo",sans-serif;margin-top:8px;direction:ltr}
 
-/* الشريط السفلي */
 .nav{position:fixed;bottom:0;left:0;right:0;background:#101524f2;backdrop-filter:blur(10px);border-top:1px solid var(--stroke);display:flex;justify-content:space-around;padding:8px 4px 12px;z-index:30}
 .nav button{background:none;border:0;color:var(--muted);font:700 11px "Cairo",sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 12px;border-radius:12px;cursor:pointer}
 .nav button.active{color:var(--gold);background:#1d243b}
 .nav span{font-size:19px}
 
-/* نافذة المدرس والمحاضرات */
 .sheet{position:fixed;inset:0;background:#0b0e17f5;z-index:60;display:none;flex-direction:column;padding:14px;overflow:auto}
 .sheet.on{display:flex}
 .sheetHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.lecItem{background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lecItem{background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .lecItem b{display:block;font-size:14px}
 .lecItem small{color:var(--muted);font-size:12px}
-.lecBtns{display:flex;gap:6px;flex-shrink:0}
+.lecBtns{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
 .miniBtn{border:1px solid var(--stroke);background:var(--card2);color:var(--ink);border-radius:10px;padding:8px 10px;font:700 11px "Cairo",sans-serif;cursor:pointer}
 .miniBtn.gold{background:var(--gold);color:#1a1406;border-color:var(--gold)}
+.miniBtn.blue{background:#2469c8;color:#fff;border-color:#2469c8}
+.miniBtn.red{background:#3a1b1b;color:#ff9a9a;border-color:#6b2e2e}
 
-/* مشغل الفيديو */
 .playerOverlay{position:fixed;inset:0;background:#000;z-index:90;display:none;flex-direction:column}
 .playerOverlay.on{display:flex}
 .playerBar{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#0e1320}
@@ -103,21 +95,19 @@ html,body{margin:0;padding:0;background:#0b0e17;color:var(--ink);font-family:"Ca
 .playerControls button{background:#1c243b;border:1px solid #2d3859;color:#fff;border-radius:10px;padding:8px 12px;font:700 12px "Cairo",sans-serif;cursor:pointer}
 .playerControls button.active{background:var(--gold);color:#1a1406;border-color:var(--gold)}
 
-/* مودال إضافة محاضرة */
-.modal{position:fixed;inset:0;background:#000b;z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.modal{position:fixed;inset:0;background:#000c;z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.on{display:flex}
-.modalBox{background:#141a2b;border:1px solid var(--stroke);border-radius:20px;padding:16px;width:100%;max-width:460px}
+.modalBox{background:#141a2b;border:1px solid var(--stroke);border-radius:20px;padding:16px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
 .modalBox h3{margin:0 0 10px;font-size:17px;color:var(--gold)}
-.modalBox input{width:100%;background:#0d1220;border:1px solid var(--stroke);border-radius:12px;padding:11px;color:#fff;font:600 13px "Cairo",sans-serif;margin-bottom:9px}
-
-body.light{--bg:#f4f6fb;--card:#ffffff;--card2:#eef1f8;--ink:#141a2b;--muted:#5a6782;--stroke:#d5dceb;background:#f4f6fb}
-body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
+.modalBox input,.modalBox select{width:100%;background:#0d1220;border:1px solid var(--stroke);border-radius:12px;padding:11px;color:#fff;font:600 13px "Cairo",sans-serif;margin-bottom:9px}
+.progressBox{height:8px;background:#222b45;border-radius:99px;overflow:hidden;margin:8px 0}
+.progressFill{height:100%;width:0;background:var(--gold);transition:width .2s}
 </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- ================= الرئيسية ================= -->
+  <!-- الرئيسية -->
   <section id="tab-home">
     <div class="top">
       <div class="topRight">
@@ -127,15 +117,14 @@ body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
           <small>مساء التفوق 🌙</small>
         </div>
       </div>
-      <div style="display:flex;gap:8px">
-        <button class="iconBtn" id="goAccountBtn">👤</button>
-      </div>
+      <button class="iconBtn" id="goAccountBtn">👤</button>
     </div>
 
     <div class="card hero">
       <div>
         <span class="badge">مستوى 1 • 🔥 0</span>
-        <span class="badge badgeBlue">الإصدار 3.0</span>
+        <span class="badge badgeBlue">الإصدار 4.0</span>
+        <span class="badge badgeAdmin hide" id="adminBadge">وضع المسؤول</span>
       </div>
       <div class="heroArt">👩‍🏫</div>
       <div class="title">تحدي دراسي</div>
@@ -157,21 +146,19 @@ body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
       <div class="sub">شروحات مرتّبة حسب الفصول، وتعمل بدون إنترنت بعد التنزيل.</div>
       <button class="btnGold" id="homeLecturesBtn">ادخل المحاضرات ←</button>
     </div>
-
-    <div class="card">
-      <div class="title" style="font-size:16px">أدوات إضافية</div>
-      <button class="btnBlue" id="homeToolsBtn">قارئ PDF والمترجم والأصوات</button>
-    </div>
   </section>
 
-  <!-- ================= المحاضرات ================= -->
+  <!-- المحاضرات -->
   <section id="tab-lectures" class="hide">
     <div class="top">
       <div>
         <h1 style="font-size:22px">المحاضرات</h1>
         <small>ليلة هادئة 🌙</small>
       </div>
-      <button class="iconBtn" id="addLectureBtn" title="إضافة محاضرة">＋</button>
+      <div style="display:flex;gap:8px">
+        <button class="iconBtn hide" id="addLectureBtn" title="إضافة محاضرة (للمسؤول)">＋</button>
+        <button class="iconBtn" id="refreshLecturesBtn" title="تحديث القائمة">🔄</button>
+      </div>
     </div>
 
     <div class="bannerGold">
@@ -184,7 +171,7 @@ body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
       <button class="tgBtn" id="subBtn">اضغط هنا</button>
     </div>
 
-    <div class="continueCard" id="continueCard">
+    <div class="continueCard">
       <div>
         <small style="color:var(--muted)">متابعة للمشاهدة</small>
         <b id="continueTitle" style="display:block;font-size:14px">لا توجد محاضرة حالياً</b>
@@ -210,7 +197,7 @@ body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
     <div class="teachersGrid" id="teachersGrid"></div>
   </section>
 
-  <!-- ================= حسابي ================= -->
+  <!-- حسابي -->
   <section id="tab-account" class="hide">
     <div class="top">
       <h1 style="font-size:22px">حسابي</h1>
@@ -220,35 +207,28 @@ body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
     <div class="profileBox">
       <div class="bigAvatar">Dr</div>
       <div class="title" style="margin-top:8px">Dr Ali</div>
-      <span class="badge">حساب مجاني</span>
+      <span class="badge" id="accountModeBadge">حساب مستخدم</span>
+    </div>
+
+    <!-- لوحة المسؤول (تظهر فقط للأدمن) -->
+    <div class="card hide" id="adminPanel">
+      <div class="title" style="font-size:15px;color:var(--gold)">لوحة المسؤول (خاصة بك فقط)</div>
+      <div class="sub">أي محاضرة تضيفها هنا ترفع تلقائياً وتظهر لجميع المستخدمين، والمستخدمون لا يستطيعون التعديل أو الحذف.</div>
+      <div class="sub" style="margin-top:8px">GitHub Token (مرة واحدة فقط على جهازك)</div>
+      <input class="settingInput" id="githubTokenInput" placeholder="ghp_xxxxxxxxxxxx">
+      <button class="btnBlue" id="saveTokenBtn">حفظ التوكن</button>
+      <button class="btnGold" id="adminAddLectureBtn">＋ إضافة محاضرة جديدة</button>
+      <button class="btnDanger" id="exitAdminBtn">🚪 خروج من وضع المسؤول</button>
+      <div class="sub" id="syncStatus" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" id="enterAdminBox">
+      <div class="title" style="font-size:15px">الدخول كمسؤول</div>
+      <div class="sub">هذا الخيار لك أنت فقط (الأستاذ). المستخدمون لا يرون أزرار الإضافة أو التعديل أو الحذف.</div>
+      <button class="btnBlue" id="enterAdminBtn">🔐 تفعيل وضع المسؤول</button>
     </div>
 
     <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <div>
-          <b>ماكو اشتراكك فعّال</b>
-          <div class="sub">تكدر تفعّل اشتراك دفعة 2027 من قسم المحاضرات</div>
-        </div>
-        <span class="badge">👑</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="title" style="font-size:15px">المظهر</div>
-      <div class="sub">لون الواجهة</div>
-      <div class="themeRow">
-        <div class="themeOption" id="themePink">🎀 وردي ناعم</div>
-        <div class="themeOption active" id="themeGold">🌙 كحلي إديسون</div>
-      </div>
-      <div class="sub" style="margin-top:12px">الوضع</div>
-      <div class="modeRow">
-        <button id="modeDark" class="active">🌙 داكن</button>
-        <button id="modeLight">☀️ فاتح</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="title" style="font-size:15px">التنزيلات</div>
       <div class="listItem">
         <div>
           <b>المساحة المستخدمة</b>
@@ -263,22 +243,9 @@ body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
         </div>
         <div class="listIcon">⬇️</div>
       </div>
-      <div class="listItem" id="clearDownloadsBtn">
-        <div>
-          <b>حذف كل التنزيلات</b>
-          <small style="display:block;color:var(--muted)">ماكو شي ينحذف</small>
-        </div>
-        <div class="listIcon">🗑️</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="title" style="font-size:15px">الأدوات الذكية</div>
-      <button class="btnBlue" id="accToolsBtn">فتح قارئ PDF والمترجم والأصوات</button>
     </div>
   </section>
 
-  <!-- ================= الشريط السفلي ================= -->
   <nav class="nav">
     <button id="nav-home" class="active" data-tab="home"><span>🏠</span>الرئيسية</button>
     <button id="nav-lectures" data-tab="lectures"><span>📖</span>المحاضرات</button>
@@ -286,7 +253,7 @@ body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
   </nav>
 </div>
 
-<!-- ================= نافذة محاضرات المدرس ================= -->
+<!-- نافذة محاضرات المدرس -->
 <div class="sheet" id="teacherSheet">
   <div class="sheetHead">
     <div style="display:flex;align-items:center;gap:10px">
@@ -298,16 +265,16 @@ body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
     </div>
     <button class="iconBtn" id="closeSheetBtn">✕</button>
   </div>
-  <button class="btnGold" id="addLectureForTeacherBtn" style="margin-bottom:12px">＋ إضافة محاضرة فيديو لهذا المدرس</button>
+  <button class="btnGold hide" id="addLectureForTeacherBtn" style="margin-bottom:12px">＋ إضافة محاضرة فيديو لهذا المدرس</button>
   <div id="teacherLecturesList"></div>
 </div>
 
-<!-- ================= مشغل الفيديو ================= -->
+<!-- مشغل الفيديو -->
 <div class="playerOverlay" id="playerOverlay">
   <div class="playerBar">
     <button id="closePlayerBtn">✕ إغلاق</button>
     <b id="playerTitle" style="font-size:13px">تشغيل المحاضرة</b>
-    <button id="downloadCurrentBtn">⬇️ تحميل</button>
+    <button id="downloadCurrentBtn">⬇️ تنزيل</button>
   </div>
   <video id="videoEl" controls playsinline preload="metadata"></video>
   <div class="playerControls">
@@ -319,16 +286,23 @@ body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
   </div>
 </div>
 
-<!-- ================= مودال إضافة محاضرة ================= -->
+<!-- مودال إضافة/تعديل محاضرة (للمسؤول) -->
 <div class="modal" id="addModal">
   <div class="modalBox">
-    <h3>إضافة محاضرة جديدة</h3>
+    <h3 id="modalTitle">إضافة محاضرة جديدة</h3>
     <input id="lecTitleInput" placeholder="اسم المحاضرة (مثلاً: المحاضرة 1 - المتسعة)">
-    <button class="btnGold" id="pickLocalVideoBtn">📁 اختيار فيديو من الهاتف (40+ دقيقة)</button>
+    <select id="lecTeacherSelect"></select>
+    <select id="lecBatchSelect">
+      <option value="2026">دفعة 2026</option>
+      <option value="2025">دفعة 2025</option>
+    </select>
+    <button class="btnGold" id="pickLocalVideoBtn">📁 اختيار فيديو من الهاتف (حتى 200MB)</button>
     <input type="file" id="localVideoInput" accept="video/*" class="hide">
-    <div class="sub" style="text-align:center;margin:8px 0">أو</div>
-    <input id="lecUrlInput" placeholder="رابط الفيديو المباشر (mp4 / Telegram / Drive)">
-    <button class="btnBlue" id="saveUrlVideoBtn">▶ حفظ وتشغيل من الرابط</button>
+    <div class="sub" style="text-align:center;margin:8px 0">أو الصق رابط فيديو مباشر (Telegram / Drive / MP4)</div>
+    <input id="lecUrlInput" placeholder="https://...">
+    <div class="progressBox hide" id="uploadProgressBox"><div class="progressFill" id="uploadProgressFill"></div></div>
+    <div class="sub" id="uploadStatus" style="text-align:center"></div>
+    <button class="btnBlue" id="saveLectureBtn">حفظ ونشر لجميع المستخدمين</button>
     <button class="btnSoft" id="cancelAddModalBtn">إلغاء</button>
   </div>
 </div>
@@ -336,7 +310,37 @@ body.pinkTheme{--gold:#d98aa8;--gold2:#f0b6cc}
 <script>
 function byId(id){return document.getElementById(id);}
 
-/* ================= التنقل بين التبويبات ================= */
+/* إعدادات GitHub الخاصة بمستودعك */
+var GITHUB_OWNER='yaiiiiioooo8-code';
+var GITHUB_REPO='ali';
+var GITHUB_BRANCH='main';
+var RAW_JSON_URL='https://raw.githubusercontent.com/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/'+GITHUB_BRANCH+'/lectures.json';
+var ADMIN_PIN='2026';
+
+var isAdmin=false;
+try{isAdmin=localStorage.getItem('drAliAdmin')==='1';}catch(e){}
+var githubToken='';
+try{githubToken=localStorage.getItem('drAliGHToken')||'';}catch(e){}
+
+/* المدرسين الافتراضيين */
+var defaultTeachers=[
+  {id:'t1',name:'حسين محمد 2026',subject:'مدرس مادة الفيزياء',avatar:'👨‍🏫',batch:'2026'},
+  {id:'t2',name:'حيدر عبدالأئمة 2026',subject:'مدرس مادة الرياضيات',avatar:'👨‍🏫',batch:'2026'},
+  {id:'t3',name:'سجاد العبيدي 2026',subject:'مدرس مادة اللغة الإنكليزية',avatar:'👨‍🏫',batch:'2026'},
+  {id:'t4',name:'هاشم الغرباوي 2026',subject:'مدرس مادة الكيمياء',avatar:'👨‍🏫',batch:'2026'},
+  {id:'t5',name:'علي السوداني 2026',subject:'مدرس مادة الفيزياء',avatar:'👨‍🏫',batch:'2026'},
+  {id:'t6',name:'رفل الزبيدي 2026',subject:'مدرسة مادة اللغة العربية',avatar:'👩‍🏫',batch:'2026'},
+  {id:'t7',name:'أحمد كريم 2025',subject:'مدرس مادة الأحياء',avatar:'👨‍🏫',batch:'2025'},
+  {id:'t8',name:'زينب حسن 2025',subject:'مدرسة مادة الكيمياء',avatar:'👩‍🏫',batch:'2025'}
+];
+var teachers=JSON.parse(JSON.stringify(defaultTeachers));
+var cloudLectures=[]; /* المحاضرات المشتركة لجميع المستخدمين */
+var currentBatch='2026';
+var currentTeacherId=null;
+var currentPlayingLecture=null;
+var editingLectureId=null;
+
+/* التنقل */
 function goTab(name){
   var tabs=['home','lectures','account'];
   for(var i=0;i<tabs.length;i++){
@@ -357,44 +361,375 @@ window.goTab=goTab;
 
 var navBtns=document.querySelectorAll('.nav button');
 for(var i=0;i<navBtns.length;i++){
-  (function(btn){
-    btn.onclick=function(){goTab(btn.getAttribute('data-tab'));};
-  })(navBtns[i]);
+  (function(btn){btn.onclick=function(){goTab(btn.getAttribute('data-tab'));};})(navBtns[i]);
 }
-
 byId('homeStartBtn').onclick=function(){goTab('lectures');};
 byId('homeLecturesBtn').onclick=function(){goTab('lectures');};
 byId('goAccountBtn').onclick=function(){goTab('account');};
 byId('backHomeFromAccount').onclick=function(){goTab('home');};
 byId('tgBtn').onclick=function(){alert('اربط هنا رابط قناة التليكرام مالتك.');};
-byId('subBtn').onclick=function(){alert('اربط هنا رابط الاشتراك / الواتساب.');};
-byId('homeToolsBtn').onclick=function(){alert('نربطك بصفحة قارئ PDF والمترجم لاحقاً، أو نفتحها هنا.');};
-byId('accToolsBtn').onclick=function(){alert('قارئ PDF والمترجم والأصوات جاهزة داخل نفس التطبيق إذا حبيت نضيفها.');};
+byId('subBtn').onclick=function(){alert('اربط هنا رابط الاشتراك.');};
+byId('openDownloadsBtn').onclick=function(){alert('زر التنزيل موجود بجانب كل محاضرة وداخل المشغل.');};
 
-/* ================= المظهر والوضع ================= */
-byId('themeGold').onclick=function(){
-  document.body.classList.remove('pinkTheme');
-  byId('themeGold').classList.add('active');
-  byId('themePink').classList.remove('active');
+/* وضع المسؤول */
+function updateAdminUI(){
+  byId('adminBadge').classList.toggle('hide',!isAdmin);
+  byId('adminPanel').classList.toggle('hide',!isAdmin);
+  byId('enterAdminBox').classList.toggle('hide',isAdmin);
+  byId('addLectureBtn').classList.toggle('hide',!isAdmin);
+  byId('addLectureForTeacherBtn').classList.toggle('hide',!isAdmin);
+  byId('accountModeBadge').textContent=isAdmin?'وضع المسؤول (الأستاذ)':'حساب مستخدم';
+  byId('githubTokenInput').value=githubToken;
+}
+byId('enterAdminBtn').onclick=function(){
+  var pin=prompt('أدخل رمز المسؤول:');
+  if(pin===ADMIN_PIN){
+    isAdmin=true;
+    try{localStorage.setItem('drAliAdmin','1');}catch(e){}
+    updateAdminUI();renderTeachers(byId('searchInput').value);
+  }else if(pin!==null){
+    alert('الرمز غير صحيح.');
+  }
 };
-byId('themePink').onclick=function(){
-  document.body.classList.add('pinkTheme');
-  byId('themePink').classList.add('active');
-  byId('themeGold').classList.remove('active');
+byId('exitAdminBtn').onclick=function(){
+  isAdmin=false;
+  try{localStorage.setItem('drAliAdmin','0');}catch(e){}
+  updateAdminUI();renderTeachers(byId('searchInput').value);
+  alert('تم الخروج من وضع المسؤول. المستخدم لا يرى أزرار التعديل/الحذف/الإضافة.');
 };
-byId('modeLight').onclick=function(){
-  document.body.classList.add('light');
-  byId('modeLight').classList.add('active');
-  byId('modeDark').classList.remove('active');
+byId('saveTokenBtn').onclick=function(){
+  githubToken=byId('githubTokenInput').value.trim();
+  try{localStorage.setItem('drAliGHToken',githubToken);}catch(e){}
+  byId('syncStatus').textContent=githubToken?'تم حفظ التوكن.':'تم مسح التوكن.';
 };
-byId('modeDark').onclick=function(){
-  document.body.classList.remove('light');
-  byId('modeDark').classList.add('active');
-  byId('modeLight').classList.remove('active');
+updateAdminUI();
+
+/* جلب المحاضرات المشتركة من GitHub */
+function loadCloudLectures(showAlert){
+  var url=RAW_JSON_URL+'?t='+Date.now();
+  fetch(url).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(data){
+    cloudLectures=(data&&data.lectures)?data.lectures:[];
+    renderTeachers(byId('searchInput').value);
+    if(currentTeacherId){var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);}
+    byId('syncStatus').textContent='تم تحميل '+cloudLectures.length+' محاضرة من السحابة.';
+    if(showAlert)alert('تم تحديث المحاضرات: '+cloudLectures.length+' محاضرة.');
+  }).catch(function(e){
+    byId('syncStatus').textContent='لا توجد محاضرات منشورة بعد أو تعذر الاتصال.';
+  });
+}
+byId('refreshLecturesBtn').onclick=function(){loadCloudLectures(true);};
+
+/* حفظ قائمة المحاضرات في GitHub (للمسؤول) */
+function saveCloudLectures(){
+  if(!githubToken){
+    alert('لحفظ المحاضرات لجميع المستخدمين، اذهب لحسابي ← لوحة المسؤول والصق GitHub Token أولاً.');
+    return Promise.reject(new Error('no token'));
+  }
+  var apiUrl='https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/contents/lectures.json';
+  var headers={
+    'Authorization':'token '+githubToken,
+    'Accept':'application/vnd.github.v3+json',
+    'Content-Type':'application/json'
+  };
+  byId('syncStatus').textContent='جارٍ نشر المحاضرات لجميع المستخدمين...';
+  return fetch(apiUrl+'?ref='+GITHUB_BRANCH,{headers:headers})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(existing){
+      var content=JSON.stringify({version:1,updatedAt:new Date().toISOString(),lectures:cloudLectures},null,2);
+      var b64=btoa(unescape(encodeURIComponent(content)));
+      var body={message:'Update lectures list',content:b64,branch:GITHUB_BRANCH};
+      if(existing&&existing.sha)body.sha=existing.sha;
+      return fetch(apiUrl,{method:'PUT',headers:headers,body:JSON.stringify(body)});
+    }).then(function(r){
+      if(!r.ok)return r.text().then(function(t){throw new Error('GitHub '+r.status+': '+t);});
+      byId('syncStatus').textContent='تم نشر التحديث بنجاح. أي مستخدم يفتح التطبيق راح يشوف المحاضرة.';
+    });
+}
+
+/* المدرسون */
+function findTeacher(id){
+  for(var i=0;i<teachers.length;i++)if(teachers[i].id===id)return teachers[i];
+  return null;
+}
+function getLecturesForTeacher(teacherId){
+  var out=[];
+  for(var i=0;i<cloudLectures.length;i++)if(cloudLectures[i].teacherId===teacherId)out.push(cloudLectures[i]);
+  return out;
+}
+function renderTeachers(filterText){
+  var grid=byId('teachersGrid');grid.innerHTML='';
+  var q=(filterText||'').trim().toLowerCase();
+  var count=0;
+  for(var i=0;i<teachers.length;i++){
+    var t=teachers[i];
+    if(t.batch!==currentBatch)continue;
+    if(q&&t.name.toLowerCase().indexOf(q)===-1&&t.subject.toLowerCase().indexOf(q)===-1)continue;
+    count++;
+    var lecs=getLecturesForTeacher(t.id);
+    var div=document.createElement('div');
+    div.className='teacherCard';
+    div.innerHTML=
+      '<div class="teacherTop">'+
+        '<div class="teacherAvatar">'+t.avatar+'</div>'+
+        '<div><h4>'+t.name+'</h4><span class="subjectTag">'+t.subject+'</span></div>'+
+      '</div>'+
+      '<div class="lectCount">'+lecs.length+' محاضرة</div>';
+    (function(id){div.onclick=function(){openTeacher(id);};})(t.id);
+    grid.appendChild(div);
+  }
+  byId('teachersCount').textContent=count+' مدرس';
+}
+var batchBtns=document.querySelectorAll('.batchBtn');
+for(var b=0;b<batchBtns.length;b++){
+  (function(btn){
+    btn.onclick=function(){
+      var all=document.querySelectorAll('.batchBtn');
+      for(var k=0;k<all.length;k++)all[k].classList.remove('active');
+      btn.classList.add('active');
+      currentBatch=btn.getAttribute('data-batch');
+      renderTeachers(byId('searchInput').value);
+    };
+  })(batchBtns[b]);
+}
+byId('searchBtn').onclick=function(){renderTeachers(byId('searchInput').value);};
+byId('searchInput').oninput=function(){renderTeachers(byId('searchInput').value);};
+
+/* نافذة المدرس */
+function openTeacher(id){
+  var t=findTeacher(id);if(!t)return;
+  currentTeacherId=id;
+  byId('sheetTeacherName').textContent=t.name;
+  byId('sheetSubject').textContent=t.subject;
+  byId('sheetAvatar').textContent=t.avatar;
+  renderTeacherLectures(t);
+  byId('teacherSheet').classList.add('on');
+}
+function renderTeacherLectures(t){
+  var list=byId('teacherLecturesList');list.innerHTML='';
+  var lecs=getLecturesForTeacher(t.id);
+  if(!lecs.length){
+    list.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">لا توجد محاضرات لهذا المدرس بعد.</div>';
+    return;
+  }
+  for(var i=0;i<lecs.length;i++){
+    var lec=lecs[i];
+    var item=document.createElement('div');
+    item.className='lecItem';
+    var adminBtns='';
+    if(isAdmin){
+      adminBtns='<button class="miniBtn" data-act="edit">✏️ تعديل</button>'+
+                '<button class="miniBtn red" data-act="del">🗑️ حذف</button>';
+    }
+    item.innerHTML=
+      '<div style="flex:1;min-width:160px"><b>'+lec.title+'</b><small>دفعة '+lec.batch+'</small></div>'+
+      '<div class="lecBtns">'+
+        '<button class="miniBtn gold" data-act="play">▶ تشغيل</button>'+
+        '<button class="miniBtn blue" data-act="download">⬇️ تنزيل</button>'+
+        adminBtns+
+      '</div>';
+    (function(lecture){
+      item.querySelector('[data-act="play"]').onclick=function(){playLecture(lecture);};
+      item.querySelector('[data-act="download"]').onclick=function(){downloadLecture(lecture);};
+      var eb=item.querySelector('[data-act="edit"]');
+      if(eb)eb.onclick=function(){openAddModal(lecture);};
+      var db=item.querySelector('[data-act="del"]');
+      if(db)db.onclick=function(){deleteLecture(lecture);};
+    })(lec);
+    list.appendChild(item);
+  }
+}
+byId('closeSheetBtn').onclick=function(){byId('teacherSheet').classList.remove('on');};
+
+/* إضافة / تعديل / حذف (للمسؤول) */
+function fillTeacherSelect(){
+  var sel=byId('lecTeacherSelect');sel.innerHTML='';
+  for(var i=0;i<teachers.length;i++){
+    var o=document.createElement('option');o.value=teachers[i].id;o.textContent=teachers[i].name+' - '+teachers[i].subject;
+    sel.appendChild(o);
+  }
+  if(currentTeacherId)sel.value=currentTeacherId;
+}
+function openAddModal(lecture){
+  if(!isAdmin)return;
+  editingLectureId=lecture?lecture.id:null;
+  fillTeacherSelect();
+  byId('modalTitle').textContent=lecture?'تعديل المحاضرة':'إضافة محاضرة جديدة';
+  byId('lecTitleInput').value=lecture?lecture.title:'';
+  byId('lecBatchSelect').value=lecture?lecture.batch:currentBatch;
+  byId('lecUrlInput').value=lecture&&lecture.url?lecture.url:'';
+  byId('uploadStatus').textContent='';
+  byId('uploadProgressBox').classList.add('hide');
+  byId('addModal').classList.add('on');
+}
+byId('addLectureBtn').onclick=function(){openAddModal(null);};
+byId('addLectureForTeacherBtn').onclick=function(){openAddModal(null);};
+byId('adminAddLectureBtn').onclick=function(){openAddModal(null);};
+byId('cancelAddModalBtn').onclick=function(){byId('addModal').classList.remove('on');};
+
+/* رفع الفيديو إلى Catbox (مجاني حتى 200MB) */
+function uploadToCatbox(file,onProgress){
+  return new Promise(function(resolve,reject){
+    var fd=new FormData();
+    fd.append('reqtype','fileupload');
+    fd.append('fileToUpload',file);
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST','https://catbox.moe/user/api.php',true);
+    xhr.upload.onprogress=function(e){
+      if(e.lengthComputable&&onProgress)onProgress(Math.round((e.loaded/e.total)*100));
+    };
+    xhr.onload=function(){
+      if(xhr.status>=200&&xhr.status<300&&xhr.responseText.indexOf('http')===0){
+        resolve(xhr.responseText.trim());
+      }else{
+        reject(new Error('فشل الرفع: '+xhr.responseText));
+      }
+    };
+    xhr.onerror=function(){reject(new Error('خطأ شبكة أثناء الرفع'));};
+    xhr.send(fd);
+  });
+}
+
+var selectedLocalFile=null;
+byId('pickLocalVideoBtn').onclick=function(){byId('localVideoInput').click();};
+byId('localVideoInput').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  if(f.size>200*1024*1024){
+    alert('حجم الفيديو أكبر من 200MB. استخدم رابط من تليكرام أو درايف للفيديوهات الضخمة.');
+    selectedLocalFile=null;
+    return;
+  }
+  selectedLocalFile=f;
+  byId('uploadStatus').textContent='تم اختيار الفيديو: '+f.name+' ('+Math.round(f.size/1024/1024)+'MB)';
 };
 
-/* ================= بيانات المدرسين والمحاضرات ================= */
-var defaultTeachers=[
-  {id:'t1',name:'حسين محمد 2026',subject:'مدرس مادة الفيزياء',avatar:'👨‍🏫',batch:'2026',lectures:[]},
-  {id:'t2',name:'حيدر عبدالأئمة 2026',subject:'مدرس مادة الرياضيات',avatar:'👨‍🏫',batch:'2026',lectures:[]},
-  {
+byId('saveLectureBtn').onclick=function(){
+  if(!isAdmin)return;
+  var title=byId('lecTitleInput').value.trim();
+  var teacherId=byId('lecTeacherSelect').value;
+  var batch=byId('lecBatchSelect').value;
+  var urlInput=byId('lecUrlInput').value.trim();
+  if(!title){alert('اكتب اسم المحاضرة أولاً.');return;}
+  var doSave=function(videoUrl){
+    var teacher=findTeacher(teacherId);
+    var lecture={
+      id:editingLectureId||('l'+Date.now()),
+      teacherId:teacherId,
+      teacherName:teacher?teacher.name:'مدرس',
+      subject:teacher?teacher.subject:'',
+      batch:batch,
+      title:title,
+      url:videoUrl,
+      updatedAt:new Date().toISOString()
+    };
+    if(editingLectureId){
+      for(var i=0;i<cloudLectures.length;i++)if(cloudLectures[i].id===editingLectureId){cloudLectures[i]=lecture;break;}
+    }else{
+      cloudLectures.push(lecture);
+    }
+    return saveCloudLectures().then(function(){
+      byId('addModal').classList.remove('on');
+      selectedLocalFile=null;
+      renderTeachers(byId('searchInput').value);
+      var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);
+      alert('تم النشر! الفيديو صار ظاهر لجميع المستخدمين.');
+    }).catch(function(err){
+      alert('تم الحفظ محلياً لكن النشر فشل: '+err.message);
+    });
+  };
+  if(selectedLocalFile){
+    byId('uploadProgressBox').classList.remove('hide');
+    byId('uploadStatus').textContent='جارٍ رفع الفيديو... 0%';
+    uploadToCatbox(selectedLocalFile,function(pct){
+      byId('uploadProgressFill').style.width=pct+'%';
+      byId('uploadStatus').textContent='جارٍ رفع الفيديو... '+pct+'%';
+    }).then(function(url){
+      byId('uploadStatus').textContent='تم الرفع. جارٍ النشر...';
+      return doSave(url);
+    }).catch(function(err){
+      byId('uploadStatus').textContent='';
+      alert('فشل رفع الفيديو: '+err.message);
+    });
+  }else if(urlInput){
+    doSave(urlInput);
+  }else{
+    alert('اختر فيديو من الهاتف أو الصق رابط فيديو.');
+  }
+};
+
+function deleteLecture(lecture){
+  if(!isAdmin)return;
+  if(!confirm('حذف المحاضرة "'+lecture.title+'" لجميع المستخدمين؟'))return;
+  for(var i=0;i<cloudLectures.length;i++){
+    if(cloudLectures[i].id===lecture.id){cloudLectures.splice(i,1);break;}
+  }
+  saveCloudLectures().then(function(){
+    var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);
+    renderTeachers(byId('searchInput').value);
+    alert('تم الحذف.');
+  }).catch(function(err){alert('فشل الحذف: '+err.message);});
+}
+
+/* المشغل وتنزيل الفيديو */
+var videoEl=byId('videoEl');
+function playLecture(lec){
+  currentPlayingLecture=lec;
+  byId('playerTitle').textContent=lec.title;
+  videoEl.src=lec.url;
+  byId('playerOverlay').classList.add('on');
+  byId('continueTitle').textContent=lec.title;
+  var saved=0;
+  try{saved=Number(localStorage.getItem('drAliPos_'+lec.id)||'0');}catch(e){}
+  videoEl.onloadedmetadata=function(){
+    if(saved>5&&saved<videoEl.duration-5)videoEl.currentTime=saved;
+  };
+  videoEl.play().catch(function(){});
+}
+videoEl.ontimeupdate=function(){
+  if(currentPlayingLecture&&Math.floor(videoEl.currentTime)%5===0){
+    try{localStorage.setItem('drAliPos_'+currentPlayingLecture.id,String(Math.floor(videoEl.currentTime)));}catch(e){}
+  }
+};
+byId('closePlayerBtn').onclick=function(){
+  try{videoEl.pause();}catch(e){}
+  byId('playerOverlay').classList.remove('on');
+};
+byId('continuePlayBtn').onclick=function(){
+  if(cloudLectures.length){playLecture(cloudLectures[0]);}
+  else alert('لا توجد محاضرات منشورة بعد.');
+};
+function downloadLecture(lec){
+  try{
+    var a=document.createElement('a');
+    a.href=lec.url;
+    a.download=lec.title+'.mp4';
+    a.target='_blank';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+  }catch(e){}
+  try{window.open(lec.url,'_system');}catch(e){}
+}
+byId('downloadCurrentBtn').onclick=function(){
+  if(currentPlayingLecture)downloadLecture(currentPlayingLecture);
+};
+
+var speedBtns=document.querySelectorAll('.playerControls button');
+for(var s=0;s<speedBtns.length;s++){
+  (function(btn){
+    btn.onclick=function(){
+      var sp=Number(btn.getAttribute('data-speed'))||1;
+      videoEl.playbackRate=sp;
+      var all=document.querySelectorAll('.playerControls button');
+      for(var x=0;x<all.length;x++)all[x].classList.remove('active');
+      btn.classList.add('active');
+    };
+  })(speedBtns[s]);
+}
+
+/* تشغيل أولي */
+renderTeachers('');
+loadCloudLectures(false);
+</script>
+</body>
+</html>
