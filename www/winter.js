@@ -13,13 +13,8 @@
   musicAudio.loop = true;
   musicAudio.volume = 0.55;
 
-  // ===== 1. الخلفية (الحل الجديد) =====
+  // ===== 1. الخلفية =====
   function applyBackground() {
-    // إزالة أي خلفية قديمة
-    document.documentElement.style.backgroundImage = 'none';
-    document.body.style.backgroundImage = 'none';
-    document.body.style.backgroundColor = 'transparent';
-
     let bgLayer = document.getElementById('bgLayer');
     if (!bgLayer) {
       bgLayer = document.createElement('div');
@@ -34,6 +29,10 @@
       overlay.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:1;background:rgba(5,10,25,0.55);pointer-events:none;';
       document.body.prepend(overlay);
     }
+
+    // نضمن إن الـ body شفاف
+    document.documentElement.style.background = '#050a19';
+    document.body.style.background = 'transparent';
 
     if (bgMode === 'theme') {
       bgLayer.style.backgroundImage = 'none';
@@ -52,29 +51,26 @@
     overlay.style.background = 'rgba(5,10,25,0.55)';
   }
 
-  // ===== 2. رفع كل العناصر فوق الخلفية =====
+  // ===== 2. رفع المحتوى فوق الخلفية =====
   function liftContent() {
-    // nav
-    let nav = document.querySelector('nav');
-    if (nav) nav.style.zIndex = '100';
-    // pages
-    document.querySelectorAll('.page').forEach(p => {
-      p.style.position = 'relative';
-      p.style.zIndex = '10';
-    });
-    // app
     let app = document.getElementById('app');
     if (app) {
       app.style.position = 'relative';
       app.style.zIndex = '10';
       app.style.background = 'transparent';
     }
-    // splash
+    document.querySelectorAll('.page').forEach(p => {
+      p.style.position = 'relative';
+      p.style.zIndex = '10';
+      p.style.background = 'transparent';
+    });
+    let nav = document.querySelector('nav');
+    if (nav) nav.style.zIndex = '100';
     let splash = document.getElementById('splash');
     if (splash) splash.style.zIndex = '10000';
   }
 
-  // ===== 3. تغيير الخلفية من الجهاز =====
+  // ===== 3. تغيير الخلفية =====
   window.pickCustomBg = function() {
     let inp = document.createElement('input');
     inp.type = 'file';
@@ -84,7 +80,7 @@
     inp.onchange = () => {
       let f = inp.files && inp.files[0];
       if (!f) { inp.remove(); return; }
-      if (f.size > 6000000) { alert('الصورة كبيرة جداً، اختر صورة أصغر'); inp.remove(); return; }
+      if (f.size > 5000000) { alert('الصورة كبيرة جداً'); inp.remove(); return; }
       let r = new FileReader();
       r.onload = e => {
         customBg = e.target.result;
@@ -98,6 +94,7 @@
         bgMode = 'custom';
         localStorage.setItem('bgMode', 'custom');
         applyBackground();
+        liftContent();
         addControls();
         inp.remove();
         alert('✅ تم تغيير الخلفية');
@@ -114,10 +111,11 @@
     customBg = '';
     localStorage.removeItem('customBg');
     applyBackground();
+    liftContent();
     addControls();
   };
 
-  // ===== 4. الثلج الواقعي =====
+  // ===== 4. الثلج =====
   function addSnow() {
     let c = document.getElementById('winterSnow');
     if (!c) {
@@ -128,10 +126,7 @@
     }
     c.innerHTML = '';
     if (!snowOn) return;
-
-    const count = 60;
-
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < 60; i++) {
       let size = 2 + Math.random() * 6;
       let flake = document.createElement('div');
       let left = Math.random() * 100;
@@ -139,19 +134,13 @@
       let delay = -Math.random() * 25;
       let drift = (Math.random() - 0.5) * 40;
       let opacity = 0.3 + Math.random() * 0.5;
-
       flake.style.cssText = `
-        position:absolute;
-        top:-10px;
-        left:${left}%;
-        width:${size}px;
-        height:${size}px;
+        position:absolute;top:-10px;left:${left}%;
+        width:${size}px;height:${size}px;
         background:radial-gradient(circle, #fff 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0) 100%);
-        border-radius:50%;
-        opacity:${opacity};
+        border-radius:50%;opacity:${opacity};
         filter:blur(${size > 4 ? 1 : 0.5}px);
         animation:winterFallReal ${duration}s linear ${delay}s infinite;
-        will-change:transform;
       `;
       flake.style.setProperty('--drift', drift + 'px');
       c.appendChild(flake);
@@ -169,18 +158,14 @@
     }
     c.innerHTML = '';
     if (!lightsOn) return;
-
     const colors = ['#ff4d4d','#ffd24d','#4dff88','#4dc3ff','#e64dff','#ffffff'];
     const count = 12;
-
     for (let i = 0; i < count; i++) {
       let color = colors[i % colors.length];
       let left = (i / (count - 1)) * 100;
       let drop = 15 + Math.sin(i * 1.3) * 12;
-
       let wire = document.createElement('div');
       wire.style.cssText = `position:absolute;top:0;left:${left}%;width:1px;height:${drop}px;background:rgba(170,200,255,0.3);transform:translateX(-50%);`;
-
       let bulb = document.createElement('div');
       bulb.style.cssText = `
         position:absolute;top:${drop}px;left:${left}%;
@@ -191,20 +176,15 @@
         transform:translateX(-50%);
         animation:xmasLight ${3 + Math.random()*2}s ease-in-out ${-Math.random()*3}s infinite alternate;
       `;
-
       let glow = document.createElement('div');
       glow.style.cssText = `
         position:absolute;top:${drop - 6}px;left:${left}%;
         width:100px;height:100px;
         background:radial-gradient(circle, ${color}33 0%, ${color}11 40%, transparent 70%);
-        transform:translateX(-50%);
-        pointer-events:none;
+        transform:translateX(-50%);pointer-events:none;
         animation:xmasGlow ${3 + Math.random()*2}s ease-in-out ${-Math.random()*3}s infinite alternate;
       `;
-
-      c.appendChild(wire);
-      c.appendChild(bulb);
-      c.appendChild(glow);
+      c.appendChild(wire); c.appendChild(bulb); c.appendChild(glow);
     }
   }
 
@@ -253,6 +233,7 @@
     bgMode = 'theme';
     localStorage.setItem('bgMode', 'theme');
     applyBackground();
+    liftContent();
     renderThemes();
     addControls();
   };
@@ -285,11 +266,9 @@
     let base = THEMES.map((t, j) =>
       `<button class="themeBtn" style="background:linear-gradient(135deg,${t.card2} 50%,${t.accent} 50%)" onclick="window.applyTheme(${j})"></button>`
     ).join('');
-
     let custom = customThemes.map((t, j) =>
       `<button class="themeBtn custom" style="background:${t.color}" onclick="window.applyCustomTheme(${j})" oncontextmenu="window.deleteCustomTheme(${j});return false" title="${t.name}">${t.name[0]}</button>`
     ).join('');
-
     grid.innerHTML = base + custom +
       `<button class="themeBtn add" style="background:linear-gradient(135deg,#666,#999)" onclick="window.pickCustomTheme()" title="إضافة ثيم">＋</button>`;
   }
@@ -335,8 +314,7 @@
     s.textContent = `
       @keyframes winterFallReal {
         0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
-        10% { opacity: 1; }
-        90% { opacity: 1; }
+        10% { opacity: 1; } 90% { opacity: 1; }
         100% { transform: translateY(110vh) translateX(var(--drift, 0)) rotate(360deg); opacity: 0; }
       }
       @keyframes xmasLight {
@@ -368,6 +346,7 @@
     bgMode = 'theme';
     localStorage.setItem('bgMode', 'theme');
     applyBackground();
+    liftContent();
     if (origApplyTheme) origApplyTheme(i);
     renderThemes();
     addControls();
