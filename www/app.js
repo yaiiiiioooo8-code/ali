@@ -29,12 +29,17 @@ var currentTeacherId=null;
 var currentPlayingLecture=null;
 var editingLectureId=null;
 
-// ---------- IndexedDB ----------
+// ---------- IndexedDB (للبيانات فقط) ----------
 function openDB(){return new Promise(function(resolve,reject){var req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=function(e){var db=e.target.result;if(!db.objectStoreNames.contains(STORE_NAME))db.createObjectStore(STORE_NAME,{keyPath:'id'});};req.onsuccess=function(e){resolve(e.target.result);};req.onerror=function(e){reject(e);};});}
 async function saveDownloadRecord(rec){var db=await openDB();return new Promise(function(resolve,reject){var tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(rec);tx.oncomplete=resolve;tx.onerror=reject;});}
 async function getDownloadRecord(id){var db=await openDB();return new Promise(function(resolve,reject){var tx=db.transaction(STORE_NAME,'readonly');var req=tx.objectStore(STORE_NAME).get(id);req.onsuccess=function(){resolve(req.result||null);};req.onerror=reject;});}
 async function getAllDownloadRecords(){var db=await openDB();return new Promise(function(resolve,reject){var tx=db.transaction(STORE_NAME,'readonly');var req=tx.objectStore(STORE_NAME).getAll();req.onsuccess=function(){resolve(req.result||[]);};req.onerror=reject;});}
 async function deleteDownloadRecord(id){var db=await openDB();return new Promise(function(resolve,reject){var tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).delete(id);tx.oncomplete=resolve;tx.onerror=reject;});}
+
+function getSafeFileName(lec){
+  var id=(lec.id||'video').replace(/[^a-zA-Z0-9_-]/g,'_');
+  return 'lec_'+id+'.mp4';
+}
 
 // ---------- التنقل ----------
 function goTab(name){var tabs=['home','lectures','account','downloads'];for(var i=0;i<tabs.length;i++){var sec=byId('tab-'+tabs[i]);if(sec){if(tabs[i]===name)sec.classList.remove('hide');else sec.classList.add('hide');}var nb=byId('nav-'+tabs[i]);if(nb){if(tabs[i]===name)nb.classList.add('active');else nb.classList.remove('active');}}if(name==='downloads')renderDownloads('saved');if(name==='account')updateStorageText();window.scrollTo(0,0);}
@@ -77,22 +82,158 @@ window.saveLecture=saveLecture;
 
 function deleteLecture(lecture){if(!isAdmin)return;if(!confirm('حذف "'+lecture.title+'" لجميع المستخدمين؟'))return;for(var i=0;i<cloudLectures.length;i++)if(cloudLectures[i].id===lecture.id){cloudLectures.splice(i,1);break;}saveCloudLectures().then(function(){var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);renderTeachers(byId('searchInput').value);alert('تم الحذف.');}).catch(function(err){alert('فشل الحذف: '+err.message);});}
 
-async function downloadLecture(lec){if(!lec||!lec.url){alert('لا يوجد رابط');return;}var existing=await getDownloadRecord(lec.id);if(existing){alert('هذه المحاضرة محمّلة مسبقاً ✅');return;}alert('بدأ التنزيل داخل التطبيق...');try{var response=await fetch(lec.url);if(!response.ok)throw new Error('فشل الاتصال');var blob=await response.blob();var record={id:lec.id,title:lec.title,url:lec.url,teacherId:lec.teacherId,teacherName:lec.teacherName,size:blob.size,date:new Date().toISOString(),blob:blob};await saveDownloadRecord(record);alert('✅ تم حفظ المحاضرة داخل التطبيق وستعمل بدون إنترنت!');updateStorageText();var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);}catch(e){alert('فشل التنزيل: '+e.message);}}
+// ---------- التنزيل عبر Capacitor Filesystem (للأحجام الكبيرة) ----------
+async function downloadLecture(lec){
+  if(!lec||!lec.url){alert('لا يوجد رابط');return;}
+  var existing=await getDownloadRecord(lec.id);
+  if(existing){alert('هذه المحاضرة محمّلة مسبقاً ✅');return;}
+
+  alert('بدأ التنزيل داخل التطبيق... قد يستغرق بعض الوقت.');
+  try{
+    // التحقق من توفر Capacitor Filesystem
+    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem){
+      const { Filesystem, Directory } = Capacitor.Plugins;
+      const fileName = getSafeFileName(lec);
+      
+      const response = await fetch(lec.url);
+      if(!response.ok) throw new Error('فشل الاتصال');
+      const blob = await response.blob();
+      
+      // تحويل Blob إلى Base64
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = async () => {
+        try{
+          const base64 = reader.result.split(',')[1];
+          await Filesystem.writeFile({
+            path: 'lectures/' + fileName,
+            data: base64,
+            directory: Directory.Data,
+            recursive: true
+          });
+          // حفظ السجل في IndexedDB
+          var record={id:lec.id,title:lec.title,url:lec.url,teacherId:lec.teacherId,teacherName:lec.teacherName,size:blob.size,date:new Date().toISOString(),filePath:'lectures/'+fileName};
+          await saveDownloadRecord(record);
+          alert('✅ تم حفظ المحاضرة في ذاكرة التطبيق وستعمل بدون إنترنت!');
+          updateStorageText();
+          var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);
+        }catch(err){
+          alert('فشل الحفظ: '+err.message);
+        }
+      };
+    } else {
+      // في حالة عدم توفر Filesystem (متصفح عادي) - حفظ في IndexedDB
+      const response = await fetch(lec.url);
+      if(!response.ok) throw new Error('فشل الاتصال');
+      const blob = await response.blob();
+      var record={id:lec.id,title:lec.title,url:lec.url,teacherId:lec.teacherId,teacherName:lec.teacherName,size:blob.size,date:new Date().toISOString(),blob:blob};
+      await saveDownloadRecord(record);
+      alert('✅ تم حفظ المحاضرة داخل التطبيق وستعمل بدون إنترنت!');
+      updateStorageText();
+      var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);
+    }
+  }catch(e){
+    alert('فشل التنزيل: '+e.message);
+  }
+}
 window.downloadLecture=downloadLecture;
 
-async function playLecture(lec){currentPlayingLecture=lec;byId('playerTitle').textContent=lec.title;var videoEl=byId('videoEl');var playUrl=lec.url;try{var record=await getDownloadRecord(lec.id);if(record&&record.blob){playUrl=URL.createObjectURL(record.blob);}}catch(e){}videoEl.src=playUrl;byId('playerOverlay').classList.add('on');videoEl.play().catch(function(){});}
+async function playLecture(lec){
+  currentPlayingLecture=lec;
+  byId('playerTitle').textContent=lec.title;
+  var videoEl=byId('videoEl');
+  var playUrl=lec.url;
+
+  try{
+    var record=await getDownloadRecord(lec.id);
+    if(record){
+      if(record.filePath && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem){
+        const { Filesystem, Directory } = Capacitor.Plugins;
+        const file = await Filesystem.readFile({
+          path: record.filePath,
+          directory: Directory.Data
+        });
+        playUrl = 'data:video/mp4;base64,' + file.data;
+      } else if(record.blob){
+        playUrl = URL.createObjectURL(record.blob);
+      }
+    }
+  }catch(e){}
+
+  videoEl.src=playUrl;
+  byId('playerOverlay').classList.add('on');
+  videoEl.play().catch(function(){});
+}
 window.playLecture=playLecture;
 
 function closePlayer(){try{byId('videoEl').pause();}catch(e){}byId('playerOverlay').classList.remove('on');}
 window.closePlayer=closePlayer;
 
-async function renderDownloads(tab){var list=byId('downloadsList');if(!list)return;list.innerHTML='';var records=await getAllDownloadRecords();if(byId('savedCount'))byId('savedCount').textContent=records.length;if(byId('progressCount'))byId('progressCount').textContent=0;if(byId('dlTabSaved'))byId('dlTabSaved').classList.toggle('active',tab==='saved');if(byId('dlTabProgress'))byId('dlTabProgress').classList.toggle('active',tab==='progress');var total=0;records.forEach(function(r){total+=r.size||0;});var mb=(total/1024/1024).toFixed(1);if(byId('totalStorageLabel'))byId('totalStorageLabel').textContent=mb+' MB';if(!records.length){list.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">لا توجد ملفات محفوظة بعد.</div>';return;}records.forEach(function(r){var div=document.createElement('div');div.className='lecItem';div.innerHTML='<div style="flex:1"><b>'+r.title+'</b><small>'+r.date.slice(0,10)+' • '+(r.size/1024/1024).toFixed(1)+' MB</small></div><div class="lecBtns"><button class="miniBtn gold" data-play>▶</button><button class="miniBtn red" data-del>🗑️</button></div>';div.querySelector('[data-play]').onclick=function(){byId('playerTitle').textContent=r.title;var videoEl=byId('videoEl');videoEl.src=URL.createObjectURL(r.blob);byId('playerOverlay').classList.add('on');videoEl.play().catch(function(){});};div.querySelector('[data-del]').onclick=async function(){await deleteDownloadRecord(r.id);updateStorageText();renderDownloads('saved');};list.appendChild(div);});}
+// ---------- قسم التحميلات ----------
+async function renderDownloads(tab){
+  var list=byId('downloadsList');if(!list)return;
+  list.innerHTML='';
+  var records=await getAllDownloadRecords();
+  if(byId('savedCount'))byId('savedCount').textContent=records.length;
+  if(byId('progressCount'))byId('progressCount').textContent=0;
+  if(byId('dlTabSaved'))byId('dlTabSaved').classList.toggle('active',tab==='saved');
+  if(byId('dlTabProgress'))byId('dlTabProgress').classList.toggle('active',tab==='progress');
+  var total=0;records.forEach(function(r){total+=r.size||0;});
+  var mb=(total/1024/1024).toFixed(1);
+  if(byId('totalStorageLabel'))byId('totalStorageLabel').textContent=mb+' MB';
+  if(!records.length){list.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">لا توجد ملفات محفوظة بعد.</div>';return;}
+  records.forEach(function(r){
+    var div=document.createElement('div');
+    div.className='lecItem';
+    div.innerHTML='<div style="flex:1"><b>'+r.title+'</b><small>'+r.date.slice(0,10)+' • '+(r.size/1024/1024).toFixed(1)+' MB</small></div><div class="lecBtns"><button class="miniBtn gold" data-play>▶</button><button class="miniBtn red" data-del>🗑️</button></div>';
+    div.querySelector('[data-play]').onclick=async function(){
+      byId('playerTitle').textContent=r.title;
+      var videoEl=byId('videoEl');
+      var playUrl=r.url;
+      if(r.filePath && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem){
+        const { Filesystem, Directory } = Capacitor.Plugins;
+        const file = await Filesystem.readFile({path:r.filePath,directory:Directory.Data});
+        playUrl='data:video/mp4;base64,'+file.data;
+      } else if(r.blob){
+        playUrl=URL.createObjectURL(r.blob);
+      }
+      videoEl.src=playUrl;
+      byId('playerOverlay').classList.add('on');
+      videoEl.play().catch(function(){});
+    };
+    div.querySelector('[data-del]').onclick=async function(){
+      if(r.filePath && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem){
+        try{const { Filesystem, Directory } = Capacitor.Plugins;await Filesystem.deleteFile({path:r.filePath,directory:Directory.Data});}catch(e){}
+      }
+      await deleteDownloadRecord(r.id);
+      updateStorageText();
+      renderDownloads('saved');
+    };
+    list.appendChild(div);
+  });
+}
 window.renderDownloads=renderDownloads;
 
-async function deleteAllDownloads(){if(!confirm('حذف جميع الملفات المحفوظة؟'))return;var records=await getAllDownloadRecords();for(var i=0;i<records.length;i++)await deleteDownloadRecord(records[i].id);updateStorageText();renderDownloads('saved');}
+async function deleteAllDownloads(){
+  if(!confirm('حذف جميع الملفات المحفوظة؟'))return;
+  var records=await getAllDownloadRecords();
+  for(var i=0;i<records.length;i++){
+    if(records[i].filePath && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem){
+      try{const { Filesystem, Directory } = Capacitor.Plugins;await Filesystem.deleteFile({path:records[i].filePath,directory:Directory.Data});}catch(e){}
+    }
+    await deleteDownloadRecord(records[i].id);
+  }
+  updateStorageText();
+  renderDownloads('saved');
+}
 window.deleteAllDownloads=deleteAllDownloads;
 
-async function updateStorageText(){var records=await getAllDownloadRecords();var total=0;records.forEach(function(r){total+=r.size||0;});var mb=(total/1024/1024).toFixed(1)+' MB';if(byId('storageUsedText'))byId('storageUsedText').textContent=mb;}
+async function updateStorageText(){
+  var records=await getAllDownloadRecords();
+  var total=0;records.forEach(function(r){total+=r.size||0;});
+  var mb=(total/1024/1024).toFixed(1)+' MB';
+  if(byId('storageUsedText'))byId('storageUsedText').textContent=mb;
+}
 
 function setSpeed(sp){byId('videoEl').playbackRate=sp;var all=document.querySelectorAll('.playerControls button');for(var x=0;x<all.length;x++){if(Number(all[x].getAttribute('data-speed'))===sp)all[x].classList.add('active');else all[x].classList.remove('active');}}
 window.setSpeed=setSpeed;
