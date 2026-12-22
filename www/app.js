@@ -121,13 +121,15 @@ function addQuote() { let q = prompt('اكتب الاقتباس'); if (!q) retur
 function delQuote() { if (!quotes.length) return; quotes.splice(qi, 1); store('quotes', quotes); drawQuote(); }
 
 // ===== التحميلات (بدون نت) =====
-function addToDownloads(localPath, name, type, remoteUrl) {
+function addToDownloads(localPath, name, type, remoteUrl, realPath, size) {
   if (downloads.some(d => d.localPath === localPath)) return;
   downloads.unshift({
     localPath: localPath,
+    realPath: realPath || '',
     name: name,
     type: type || 'file',
     remoteUrl: remoteUrl || '',
+    size: size || 0,
     date: Date.now()
   });
   localStorage.setItem('downloads', JSON.stringify(downloads));
@@ -136,57 +138,92 @@ function addToDownloads(localPath, name, type, remoteUrl) {
 
 function drawDownloads() {
   let el = $('downloadsList'); if (!el) return;
+  downloads = JSON.parse(localStorage.getItem('downloads') || '[]');
+  
+  let totalSize = downloads.reduce((sum, d) => sum + (d.size || 0), 0);
+  let sizeText = totalSize > 0 ? (totalSize / 1048576).toFixed(1) + ' MB' : '0 MB';
+  
+  let header = `
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:14px;opacity:.7">المساحة المستخدمة</div>
+          <div style="font-size:24px;font-weight:900;color:var(--accent)">${sizeText}</div>
+        </div>
+        <div style="font-size:30px">📊</div>
+      </div>
+      <div style="margin-top:10px;font-size:12px;opacity:.6">${downloads.length} ملف محفوظ</div>
+    </div>
+  `;
+  
   if (!downloads.length) {
-    el.innerHTML = '<p style="text-align:center;opacity:.6;padding:30px">ماكو تحميلات بعد<br><small>اضغط 💾 داخل التطبيق على أي فيديو أو PDF</small></p>';
+    el.innerHTML = header + '<p style="text-align:center;opacity:.6;padding:30px">ماكو تحميلات بعد<br><small>اضغط 💾 داخل التطبيق على أي فيديو أو PDF</small></p>';
     return;
   }
-  el.innerHTML = downloads.map((d, i) => `
-    <div class="card">
-      <h3>${d.type === 'video' ? '🎬' : d.type === 'pdf' ? '📄' : '📎'} ${d.name}</h3>
-      <small style="opacity:.6">${new Date(d.date).toLocaleDateString('ar-IQ')} • بدون نت ✅</small>
+  
+  el.innerHTML = header + downloads.map((d, i) => `
+    <div class="card" style="padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:14px">${d.type === 'video' ? '🎬' : d.type === 'pdf' ? '📄' : '📎'} ${d.name}</div>
+          <div style="font-size:11px;opacity:.5;margin-top:2px">${new Date(d.date).toLocaleDateString('ar-IQ')} • بدون نت ✅</div>
+        </div>
+        <button onclick="removeDownload(${i})" style="background:#e53935;color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer">🗑</button>
+      </div>
       ${d.type === 'video' 
-        ? `<video src="${d.localPath}" controls style="width:100%;border-radius:14px;margin-top:10px"></video>`
-        : `<a class="dl" href="${d.localPath}" target="_blank">⬇ فتح الملف</a>`
+        ? `<video src="${d.localPath}" controls style="width:100%;border-radius:14px"></video>`
+        : `<a class="dl" href="${d.localPath}" target="_blank" style="display:block;text-align:center;padding:12px;background:var(--accent);color:#111;border-radius:12px;text-decoration:none;font-weight:800">📄 فتح الملف</a>`
       }
-      <button class="btn small del" onclick="removeDownload(${i})">🗑 حذف من الجهاز</button>
     </div>
   `).join('');
 }
 
 function removeDownload(i) {
-  if (!confirm('حذف الملف من الجهاز؟')) return;
-  let d = downloads[i];
-  // حذف الملف الفعلي
-  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-    const Filesystem = window.Capacitor.Plugins.Filesystem;
-    Filesystem.deleteFile({ path: d.localPath }).catch(() => {});
+  if (!confirm('حذف الملف؟')) return;
+  let dl = JSON.parse(localStorage.getItem('downloads') || '[]');
+  let d = dl[i];
+  if (d && d.realPath && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+    try {
+      window.Capacitor.Plugins.Filesystem.deleteFile({ path: d.realPath }).catch(() => {});
+    } catch(e) {}
   }
-  downloads.splice(i, 1);
-  localStorage.setItem('downloads', JSON.stringify(downloads));
+  dl.splice(i, 1);
+  localStorage.setItem('downloads', JSON.stringify(dl));
+  downloads = dl;
   drawDownloads();
 }
 
 function clearDownloads() {
-  if (!downloads.length) return;
-  if (!confirm('حذف كل التحميلات من الجهاز؟')) return;
+  let dl = JSON.parse(localStorage.getItem('downloads') || '[]');
+  if (!dl.length) return;
+  if (!confirm('حذف كل التحميلات؟')) return;
   if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-    const Filesystem = window.Capacitor.Plugins.Filesystem;
-    downloads.forEach(d => {
-      Filesystem.deleteFile({ path: d.localPath }).catch(() => {});
+    dl.forEach(d => {
+      if (d.realPath) {
+        try { window.Capacitor.Plugins.Filesystem.deleteFile({ path: d.realPath }).catch(() => {}); } catch(e) {}
+      }
     });
   }
+  localStorage.setItem('downloads', '[]');
   downloads = [];
-  localStorage.setItem('downloads', JSON.stringify(downloads));
   drawDownloads();
 }
 
-// ===== تحميل الملف فعلياً (بدون نت) =====
+// ===== تحميل الملف =====
 async function downloadFile(url, filename, mode){
   try {
+    if (mode === 'device') {
+      // للجهاز → رابط تحميل عادي (ينزل في Downloads)
+      let a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      alert('✅ جاي ينزل على الجهاز: ' + filename + '\n📂 شوفه في مجلد Downloads');
+      return;
+    }
+    
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
       const Filesystem = window.Capacitor.Plugins.Filesystem;
-      
-      // تحميل الملف
       let blob = await (await fetch(url)).blob();
       let base64 = await new Promise((res, rej) => {
         let r = new FileReader();
@@ -195,8 +232,7 @@ async function downloadFile(url, filename, mode){
         r.readAsDataURL(blob);
       });
       
-      // حفظ في المكان المطلوب
-      let dir = mode === 'inside' ? 'DATA' : 'EXTERNAL';
+      let dir = 'DATA';
       let path = 'downloads/' + filename.replace(/[^\w.\-]+/g, '_');
       
       let result = await Filesystem.writeFile({
@@ -206,18 +242,13 @@ async function downloadFile(url, filename, mode){
         recursive: true
       });
       
-      // الحصول على URI المحلي
-     // تحويل المسار المحلي إلى رابط يشتغل داخل التطبيق
-let fileUrl = result.uri;
-if (window.Capacitor && window.Capacitor.convertFileSrc) {
-  fileUrl = window.Capacitor.convertFileSrc(result.uri);
-}
+      let fileUrl = result.uri;
+      if (window.Capacitor.convertFileSrc) fileUrl = window.Capacitor.convertFileSrc(result.uri);
       
-      // إضافة للتحميلات
       let type = filename.match(/\.(mp4|webm|mov|m4v)$/i) ? 'video' : filename.match(/\.pdf$/i) ? 'pdf' : 'file';
-      addToDownloads(fileUrl, filename, type, url);
+      addToDownloads(fileUrl, filename, type, url, path, blob.size);
       
-      alert('✅ تم التحميل: ' + filename + '\n📱 الملف محفوظ على الجهاز — يشتغل بدون نت');
+      alert('✅ تم التحميل داخل التطبيق: ' + filename + '\n📱 يشتغل بدون نت');
     } else {
       let a = document.createElement('a'); a.href = url; a.download = filename; a.click();
     }
@@ -485,73 +516,4 @@ function pushData(){
   let token = localStorage.getItem('ghToken');
   if (!token || !document.body.classList.contains('owner')) return;
   clearTimeout(pushTimer);
-  pushTimer = setTimeout(async () => {
-    try {
-      let data = { updated: Date.now(), subjects, lecs, qas, qs, exams, imgs, finalSubs, quotes, secSubjects };
-      let content = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-      let headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
-      let sha;
-      let r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DATA_FILE}`, {headers});
-      if (r.ok) sha = (await r.json()).sha;
-      await fetch(`https://api.github.com/repos/${REPO}/contents/${DATA_FILE}`, {
-        method: 'PUT', headers,
-        body: JSON.stringify({message: 'تحديث البيانات', content, sha})
-      });
-    } catch(e) {}
-  }, 1000);
-}
-async function pullData(){
-  try {
-    let r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/${DATA_FILE}?t=${Date.now()}`, {cache: 'no-store'});
-    if (!r.ok) return;
-    let d = await r.json();
-    if (d.subjects) subjects = d.subjects;
-    if (d.lecs) lecs = d.lecs;
-    if (d.qas) qas = d.qas;
-    if (d.qs) qs = d.qs;
-    if (d.exams) exams = d.exams;
-    if (d.imgs) imgs = d.imgs;
-    if (d.finalSubs) finalSubs = d.finalSubs;
-    if (d.quotes) quotes = d.quotes;
-    if (d.secSubjects) secSubjects = d.secSubjects;
-    localStorage.setItem('subjects', JSON.stringify(subjects));
-    localStorage.setItem('lectures', JSON.stringify(lecs));
-    localStorage.setItem('qas', JSON.stringify(qas));
-    localStorage.setItem('exams', JSON.stringify(exams));
-    localStorage.setItem('taskheetImgs', JSON.stringify(imgs));
-    localStorage.setItem('finalSubs', JSON.stringify(finalSubs));
-    localStorage.setItem('quotes', JSON.stringify(quotes));
-    localStorage.setItem('secSubjects', JSON.stringify(secSubjects));
-    renderAll();
-  } catch(e) {}
-}
-
-// ===== التشغيل =====
-function renderAll(){
-  renderSubjects();
-  drawLecs();
-  drawQAs();
-  drawQs();
-  drawExams();
-  drawImgs();
-  drawFinal();
-  drawFolders();
-  drawQuote();
-  drawStudy();
-  drawDownloads();
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  initSplash();
-  initOwner();
-  tick();
-  setInterval(tick, 1000);
-  drawStudy();
-  drawQuote();
-  drawDownloads();
-  setInterval(nextQuote, 30000);
-  pullData();
-  renderAll();
-  setTimeout(() => { if (window.restoreWinterState) window.restoreWinterState(); }, 500);
-  setTimeout(() => pushData(), 3000);
-});
+  pushTimer = setTimeout(async ()
