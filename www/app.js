@@ -142,6 +142,20 @@ async function uploadToGithub(file, prefix) {
   });
 }
 
+// ===== مساعد Drive =====
+function driveId(url) {
+  let m = String(url).match(/[?&]id=([\w-]+)/) || String(url).match(/\/d\/([\w-]+)/);
+  return m ? m[1] : null;
+}
+function driveView(url) {
+  let id = driveId(url);
+  return id ? 'https://drive.google.com/uc?export=download&id=' + id : url;
+}
+function driveEmbed(url) {
+  let id = driveId(url);
+  return id ? 'https://drive.google.com/file/d/' + id + '/preview' : url;
+}
+
 const DEFQ = ['العلم في الصغر كالنقش على الحجر','من جدّ وجد، ومن زرع حصد','الوقت كالسيف إن لم تقطعه قطعك','اطلبوا العلم من المهد إلى اللحد'];
 quotes = quotes.filter(x => !DEFQ.includes(x.q));
 function drawQuote() {
@@ -176,9 +190,9 @@ function renderSubjects() {
       <div style="margin-top:10px">
         ${(s.pdfs || []).map((p, j) => `
           📄 ${p.name}
-          <a class="dl" href="${p.data}" download="${p.name}">⬇ تحميل</a>
-          <button class="dl" onclick="downloadFile('${p.data}','${p.name}','device')">📱 الجهاز</button>
-          <button class="dl" onclick="downloadFile('${p.data}','${p.name}','inside')">💾 التطبيق</button>
+          <a class="dl" href="${driveView(p.data)}" download="${p.name}">⬇ تحميل</a>
+          <button class="dl" onclick="downloadFile('${driveView(p.data)}','${p.name}','device')">📱 الجهاز</button>
+          <button class="dl" onclick="downloadFile('${driveView(p.data)}','${p.name}','inside')">💾 التطبيق</button>
           <button class="btn small del ownerOnly" onclick="delPdf(${i},${j})">🗑</button>
         `).join('<br>') || '<p style="opacity:.6">No PDF files yet</p>'}
       </div>
@@ -186,7 +200,7 @@ function renderSubjects() {
         <button class="btn small ownerOnly" onclick="renameS(${i})">✏️ تعديل</button>
         <button class="btn small del ownerOnly" onclick="delS(${i})">🗑 حذف</button>
         <label class="btn small ownerOnly" style="display:inline-block;cursor:pointer">
-          📄 + رفع PDF
+          📄 + رفع PDF (صغير)
           <input type="file" accept="application/pdf" multiple hidden onchange="addPdf(${i},this)">
         </label>
         <button class="btn small ownerOnly" onclick="addDrivePdf(${i})">☁️ Drive</button>
@@ -208,13 +222,22 @@ function renameS(i){
 }
 function delPdf(i, j){ if (!confirm('حذف الملف؟')) return; subjects[i].pdfs.splice(j, 1); saveS(); }
 
-// رفع PDF عبر GitHub
+// رفع PDF — الحد 2MB، الأكبر Drive
 async function addPdf(i, input){
   let files = [...input.files];
   input.value = '';
   if (!files.length) return;
   if (!localStorage.getItem('ghToken')) { alert('اربط GitHub أول من زر 🔑'); return; }
+  
   for (let f of files) {
+    if (f.size > 2000000) {
+      let useDrive = confirm('الملف ' + f.name + ' حجمه ' + Math.round(f.size/1048576) + ' MB (كبير).\nهل تبي ترفعه على Google Drive؟\n(أنصح نعم)');
+      if (useDrive) {
+        addDrivePdf(i);
+        return;
+      }
+      continue;
+    }
     alert('جاي أرفع ' + f.name + ' ... انتظر');
     let url = await uploadToGithub(f, 'files');
     if (url) {
@@ -242,15 +265,19 @@ function drawLecs(){
   let filtered = lecs.filter(l => (l.subj || 'عام') === cur.lectures);
   el.innerHTML = filtered.map(l => {
     let i = lecs.indexOf(l);
+    let isDrive = l.data && l.data.includes('drive.google.com');
     return `
       <div class="card">
         <h3>${l.title}</h3>
         ${l.yt 
           ? `<iframe src="https://www.youtube.com/embed/${l.yt}" allowfullscreen></iframe>
              <a class="dl" href="https://youtu.be/${l.yt}" target="_blank">▶️ يوتيوب</a>`
-          : `<video src="${l.data}" controls></video>
-             <button class="dl" onclick="downloadFile('${l.data}','${l.title}.mp4','inside')">💾 داخل التطبيق</button>
-             <button class="dl" onclick="downloadFile('${l.data}','${l.title}.mp4','device')">📱 على الجهاز</button>`
+          : isDrive
+            ? `<iframe src="${driveEmbed(l.data)}" allow="autoplay" allowfullscreen style="width:100%;aspect-ratio:16/9;border:none;border-radius:14px"></iframe>
+               <a class="dl" href="${driveView(l.data)}" target="_blank">⬇ فتح/تحميل من Drive</a>`
+            : `<video src="${l.data}" controls></video>
+               <button class="dl" onclick="downloadFile('${l.data}','${l.title}.mp4','inside')">💾 داخل التطبيق</button>
+               <button class="dl" onclick="downloadFile('${l.data}','${l.title}.mp4','device')">📱 على الجهاز</button>`
         }
         <button class="btn small del ownerOnly" onclick="delLec(${i})">🗑 حذف</button>
       </div>
@@ -270,7 +297,16 @@ async function uploadVids(input){
   let files = [...input.files]; input.value = '';
   if (!files.length) return;
   if (!localStorage.getItem('ghToken')) { alert('اربط GitHub أول'); return; }
+  
   for (let f of files) {
+    if (f.size > 2000000) {
+      let useDrive = confirm('الفيديو ' + f.name + ' حجمه ' + Math.round(f.size/1048576) + ' MB (كبير).\nهل تبي ترفعه على Google Drive؟\n(أنصح نعم)');
+      if (useDrive) {
+        addLecDrive();
+        return;
+      }
+      continue;
+    }
     alert('جاي أرفع الفيديو ' + f.name + ' ... انتظر');
     let url = await uploadToGithub(f, 'videos');
     if (url) {
@@ -380,7 +416,12 @@ async function uploadImgs(input){
   let files = [...input.files]; input.value = '';
   if (!files.length) return;
   if (!localStorage.getItem('ghToken')) { alert('اربط GitHub أول'); return; }
+  
   for (let f of files) {
+    if (f.size > 2000000) {
+      alert('الصورة ' + f.name + ' كبيرة (' + Math.round(f.size/1048576) + 'MB)\nاختر صورة أصغر');
+      continue;
+    }
     let url = await uploadToGithub(f, 'images');
     if (url) {
       imgs.push({src: url, subj: cur.taskheet});
@@ -401,9 +442,12 @@ function drawFinal(){
           return `<div style="margin:14px 0"><h3>${x.name}</h3><iframe src="https://www.youtube.com/embed/${x.yt}" allowfullscreen></iframe></div>`;
         }
         if (x.type === 'video') {
-          return `<div style="margin:14px 0"><h3>🎬 ${x.name}</h3><video src="${x.data}" controls></video><button class="dl" onclick="downloadFile('${x.data}','${x.name}.mp4','device')">📱 الجهاز</button></div>`;
+          let isDrive = x.data && x.data.includes('drive.google.com');
+          return isDrive
+            ? `<div style="margin:14px 0"><h3>🎬 ${x.name}</h3><iframe src="${driveEmbed(x.data)}" allow="autoplay" allowfullscreen style="width:100%;aspect-ratio:16/9;border:none;border-radius:14px"></iframe><a class="dl" href="${driveView(x.data)}" target="_blank">⬇ فتح من Drive</a></div>`
+            : `<div style="margin:14px 0"><h3>🎬 ${x.name}</h3><video src="${x.data}" controls></video><button class="dl" onclick="downloadFile('${x.data}','${x.name}.mp4','device')">📱 الجهاز</button></div>`;
         }
-        return `<div style="margin:10px 0">📄 ${x.name} <a class="dl" href="${x.data}" download>⬇</a></div>`;
+        return `<div style="margin:10px 0">📄 ${x.name} <a class="dl" href="${driveView(x.data)}" download>⬇</a></div>`;
       }).join('')}</div>
       <div style="margin-top:10px">
         <button class="btn small del ownerOnly" onclick="delFinalSub(${i})">🗑</button>
@@ -426,7 +470,6 @@ function drawFolders(){
     if (!el) return;
     let folders = ['عام', ...(secSubjects[sec] || [])];
     if (!folders.includes(cur[sec])) cur[sec] = 'عام';
-    let titles = {lectures:'المحاضرات', questions:'الأسئلة', exams:'الاختبارات', taskheet:'تسخيت'};
     el.innerHTML = folders.map(n => `
       <button class="btn small" style="${cur[sec]==n?'background:var(--accent);color:#111':''}" onclick="pickSub('${sec}','${n}')">${n}</button>
     `).join(' ')
