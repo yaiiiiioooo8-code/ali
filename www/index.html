@@ -3,105 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0b1a12">
-<title>اديسون — المحاضرات</title>
+<meta name="theme-color" content="#07130c">
+<title>اديسون — النسخة الكاملة</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#07130c;
-  --card:#0e2216;
-  --card2:#122a1c;
-  --border:#1d3d2a;
-  --green:#4ade80;
-  --green2:#22c55e;
-  --muted:#8ca79a;
-  --gold:#e2bc6b;
-  --text:#e8f5ee;
-  --danger:#f87171;
-}
-*{box-sizing:border-box;font-family:'Cairo',sans-serif}
-body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px}
-.hide{display:none!important}
-.top{display:flex;justify-content:space-between;align-items:center;padding:16px}
-.top h1{margin:0;font-size:20px}
-.top small{color:var(--muted);font-size:12px}
-.iconBtn{background:var(--card2);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer}
-.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin:12px 16px}
-.title{font-weight:800;font-size:16px}
-.sub{color:var(--muted);font-size:13px;margin-top:4px}
-.badge{background:#173323;color:var(--green);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;display:inline-block}
-.badgeBlue{background:#0e2a3a;color:#7dd3fc}
-.badgeAdmin{background:#3b2a0e;color:var(--gold)}
-.btnGold{background:linear-gradient(135deg,#e2bc6b,#b98f3a);color:#08140c;border:none;border-radius:14px;padding:12px 16px;font-weight:900;font-size:14px;cursor:pointer;width:100%;margin-top:10px}
-.btnBlue{background:#1d4ed8;color:#fff;border:none;border-radius:14px;padding:12px 16px;font-weight:800;font-size:14px;cursor:pointer;width:100%;margin-top:8px}
-.btnDanger{background:#7f1d1d;color:#fecaca;border:none;border-radius:14px;padding:12px 16px;font-weight:800;font-size:14px;cursor:pointer;width:100%;margin-top:8px}
-.btnSoft{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:12px 16px;font-weight:800;font-size:14px;cursor:pointer;width:100%;margin-top:8px}
-.settingInput,input,select{width:100%;background:#0a1a11;border:1px solid var(--border);border-radius:12px;padding:12px;color:var(--text);margin-top:8px;font-size:14px}
-.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0a1a11;border-top:1px solid var(--border);padding:8px 4px;z-index:20}
-.nav button{flex:1;background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;padding:6px;border-radius:12px;cursor:pointer}
-.nav button span{display:block;font-size:18px;margin-bottom:2px}
-.nav button.active{color:var(--green);background:#122a1c}
-.batchRow{display:flex;gap:8px;padding:0 16px;margin-top:8px}
-.batchBtn{flex:1;background:var(--card);border:1px solid var(--border);color:var(--muted);padding:10px;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer}
-.batchBtn.active{background:#122a1c;color:var(--green);border-color:var(--green2)}
-.searchRow{display:flex;gap:8px;padding:0 16px;margin-top:12px}
-.searchRow input{flex:1;margin:0}
-.teachersHead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 4px}
-.teachersGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px 16px}
-.teacherCard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;cursor:pointer}
-.teacherTop{display:flex;gap:8px;align-items:center}
-.teacherAvatar{width:42px;height:42px;border-radius:12px;background:#122a1c;display:flex;align-items:center;justify-content:center;font-size:20px}
-.teacherCard h4{margin:0;font-size:13px}
-.subjectTag{color:var(--muted);font-size:11px}
-.lectCount{color:var(--green);font-size:11px;margin-top:8px;font-weight:700}
-.sheet{position:fixed;top:0;bottom:0;right:0;left:0;background:#07130c;z-index:30;padding:16px;overflow-y:auto;transform:translateY(100%);transition:.25s}
-.sheet.on{transform:translateY(0)}
-.sheetHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.lecItem{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.lecItem b{font-size:14px}
-.lecItem small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
-.lecBtns{display:flex;gap:6px;flex-wrap:wrap}
-.miniBtn{border:none;border-radius:10px;padding:8px 10px;font-weight:800;font-size:12px;cursor:pointer}
-.miniBtn.gold{background:#e2bc6b;color:#08140c}
-.miniBtn.blue{background:#2563eb;color:#fff}
-.miniBtn.red{background:#7f1d1d;color:#fecaca}
-.miniBtn{background:var(--card2);color:var(--text)}
-.playerOverlay{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}
-.playerOverlay.on{display:flex}
-.playerBar{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#0a1a11}
-.playerBar button{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-weight:700;cursor:pointer}
-#videoEl{flex:1;width:100%;background:#000}
-.playerControls{display:flex;gap:6px;padding:8px;background:#0a1a11;justify-content:center}
-.playerControls button{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:12px;cursor:pointer}
-.playerControls button.active{background:var(--green2);color:#08140c}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
-.modal.on{display:flex}
-.modalBox{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;width:100%;max-width:400px}
-.timerCard{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;margin:12px 16px;text-align:center}
-.timerBig{font-size:38px;font-weight:900;color:var(--green);letter-spacing:2px;margin:10px 0}
-.quoteCard{background:var(--card);border:1px solid var(--green2);border-radius:20px;padding:18px;margin:12px 16px;text-align:center}
-.quoteText{font-size:17px;font-weight:800;margin:10px 0}
-.timerBtns{display:flex;gap:8px;justify-content:center;margin-top:10px}
-.timerBtns button{flex:1;background:#fff;color:#08140c;border:none;border-radius:12px;padding:10px;font-weight:900;cursor:pointer}
-.listItem{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
-.listItem:last-child{border-bottom:none}
-.listIcon{width:40px;height:40px;border-radius:12px;background:#122a1c;display:flex;align-items:center;justify-content:center;font-size:18px}
-.profileBox{text-align:center;padding:20px}
-.bigAvatar{width:80px;height:80px;border-radius:50%;background:#122a1c;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto}
-</style>
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
+
 <div class="app">
 
-  <!-- الرئيسية -->
+  <!-- ============ الرئيسية ============ -->
   <section id="tab-home">
     <div class="top">
-      <div><h1>اديسون</h1><small>مساء التفوق 🌙</small></div>
+      <div>
+        <h1>اديسون</h1>
+        <small>مساء التفوق 🌙</small>
+      </div>
       <button class="iconBtn" onclick="goTab('account')">👤</button>
     </div>
-    <div id="jsTest" style="text-align:center;font-size:12px;color:var(--green);margin-bottom:4px">جاري تشغيل التطبيق...</div>
 
-    <div class="card" style="text-align:center">
+    <div class="card timerCard">
       <span class="badge">⏰ عداد الوقت</span>
       <div class="timerBig" id="clockDisplay">00:00:00</div>
       <div class="sub" id="dateDisplay"></div>
@@ -115,17 +36,18 @@ body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px}
     <div class="quoteCard">
       <span class="badge">💬 اقتباس اليوم</span>
       <div class="quoteText" id="quoteText">«وأسأل نفسك مع شروق الشمس متى ستشرق أنت؟»</div>
-      <button class="btnGold" style="width:auto;padding:10px 20px" onclick="newQuote()">⟳ اقتباس ثاني</button>
+      <button class="btnGold" style="width:auto;padding:10px 20px;margin:10px auto 0" onclick="newQuote()">⟳ اقتباس ثاني</button>
     </div>
 
     <div class="card">
-      <div class="title">محاضرات المدرسين</div>
-      <div class="sub">شروحات مرتّبة، وتعمل بدون إنترنت بعد التنزيل.</div>
+      <span class="badge">📚 مكتبتك</span>
+      <div class="title">الأقسام</div>
+      <div class="sub">محاضرات • ملازم PDF • تنزيلات</div>
       <button class="btnGold" onclick="goTab('lectures')">ادخل المحاضرات ←</button>
     </div>
   </section>
 
-  <!-- المحاضرات -->
+  <!-- ============ المحاضرات ============ -->
   <section id="tab-lectures" class="hide">
     <div class="top">
       <div><h1 style="font-size:22px">المحاضرات</h1><small>ليلة هادئة 🌙</small></div>
@@ -134,24 +56,37 @@ body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px}
         <button class="iconBtn" onclick="refreshLectures()">🔄</button>
       </div>
     </div>
-    <div class="batchRow">
-      <button class="batchBtn active" data-batch="2026" onclick="setBatch('2026')">دفعة 2026</button>
-      <button class="batchBtn" data-batch="2025" onclick="setBatch('2025')">دفعة 2025</button>
-    </div>
+
     <div class="searchRow">
       <input id="searchInput" placeholder="ابحث باسم المدرس أو المادة..." oninput="searchTeachers()">
       <button class="iconBtn" onclick="searchTeachers()">🔍</button>
     </div>
+
     <div class="teachersHead"><b>المدرسون</b><span class="badge" id="teachersCount">0 مدرس</span></div>
     <div class="teachersGrid" id="teachersGrid"></div>
+
+    <div class="card" style="text-align:center">
+      <div class="title">➕ إضافة فيديو من الجهاز</div>
+      <div class="sub">اختر فيديو من هاتفك وأضفه للمحاضرات (يعمل بدون إنترنت)</div>
+      <button class="btnBlue" onclick="pickDeviceVideo()">📁 اختيار فيديو من الجهاز</button>
+      <input type="file" id="deviceVideoInput" accept="video/*" class="hide" onchange="onDeviceVideoPicked(event)">
+    </div>
+
+    <div class="card" style="text-align:center">
+      <div class="title">▶️ إضافة فيديو يوتيوب</div>
+      <div class="sub">الصق رابط اليوتيوب هنا لتشغيله داخل التطبيق</div>
+      <input id="youtubeUrlInput" placeholder="https://youtu.be/xxxxxxx">
+      <button class="btnBlue" onclick="addYouTube()">إضافة وتشغيل</button>
+    </div>
   </section>
 
-  <!-- حسابي -->
+  <!-- ============ حسابي ============ -->
   <section id="tab-account" class="hide">
     <div class="top">
       <h1 style="font-size:22px">حسابي</h1>
       <button class="iconBtn" onclick="goTab('home')">🏠</button>
     </div>
+
     <div class="profileBox">
       <div class="bigAvatar">AI</div>
       <div class="title" style="margin-top:8px">اديسون</div>
@@ -160,13 +95,20 @@ body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px}
 
     <div class="card">
       <div class="listItem" onclick="goTab('downloads')">
-        <div><b>التحميلات</b><small class="sub">الملفات المحفوظة</small></div>
+        <div><b>التحميلات</b><small class="sub">الفيديوهات والملفات المحفوظة</small></div>
         <div class="listIcon">⬇️</div>
       </div>
+
       <div class="listItem" onclick="openPdfPicker()">
-        <div><b>فتح PDF من الجهاز</b><small class="sub">اقرأ أي ملف PDF داخل التطبيق</small></div>
+        <div><b>فتح ملف PDF</b><small class="sub">اختر ملف PDF من هاتفك واقرأه هنا</small></div>
         <div class="listIcon">📄</div>
       </div>
+
+      <div class="listItem" onclick="uploadPdfToLibrary()">
+        <div><b>رفع PDF للمكتبة</b><small class="sub">أضف ملزمة PDF لتظهر في قسم الملازم</small></div>
+        <div class="listIcon">📤</div>
+      </div>
+
       <div class="listItem">
         <div><b>المساحة المستخدمة</b><small class="sub" id="storageUsedText">0 MB</small></div>
         <div class="listIcon">💾</div>
@@ -175,19 +117,20 @@ body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px}
 
     <div class="card hide" id="adminPanel">
       <div class="title" style="font-size:15px;color:var(--gold)">لوحة المسؤول</div>
-      <div class="sub">GitHub Token</div>
+      <div class="sub">GitHub Token (لنشر المحاضرات للجميع)</div>
       <input class="settingInput" id="githubTokenInput" placeholder="ghp_xxxxxxxxxxxx">
       <button class="btnBlue" onclick="saveToken()">حفظ التوكن</button>
       <button class="btnGold" onclick="openAddModal(null)">＋ إضافة محاضرة</button>
       <button class="btnDanger" onclick="exitAdmin()">🚪 خروج</button>
       <div class="sub" id="syncStatus"></div>
     </div>
+
     <div class="card" id="enterAdminBox">
       <button class="btnBlue" onclick="enterAdmin()">🔐 تفعيل وضع المسؤول</button>
     </div>
   </section>
 
-  <!-- التحميلات -->
+  <!-- ============ التحميلات ============ -->
   <section id="tab-downloads" class="hide">
     <div class="top">
       <h1 style="font-size:22px">التحميلات</h1>
@@ -204,9 +147,25 @@ body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px}
     <div id="downloadsList" style="padding:0 16px"></div>
   </section>
 
+  <!-- ============ الملازم PDF ============ -->
+  <section id="tab-pdfs" class="hide">
+    <div class="top">
+      <h1 style="font-size:22px">الملازم PDF</h1>
+      <button class="iconBtn" onclick="goTab('account')">→</button>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="title">➕ إضافة ملزمة PDF</div>
+      <div class="sub">اختر ملف PDF من هاتفك ليُحفظ داخل التطبيق</div>
+      <button class="btnBlue" onclick="uploadPdfToLibrary()">📁 اختيار PDF</button>
+      <input type="file" id="pdfUploadInput" accept="application/pdf" class="hide" onchange="onPdfUpload(event)">
+    </div>
+    <div id="pdfLibraryList" style="padding:0 16px"></div>
+  </section>
+
   <nav class="nav">
     <button id="nav-home" class="active" onclick="goTab('home')"><span>🏠</span>الرئيسية</button>
     <button id="nav-lectures" onclick="goTab('lectures')"><span>📖</span>المحاضرات</button>
+    <button id="nav-pdfs" onclick="goTab('pdfs')"><span>📄</span>الملازم</button>
     <button id="nav-account" onclick="goTab('account')"><span>👤</span>حسابي</button>
   </nav>
 </div>
@@ -232,29 +191,13 @@ body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px}
     <button onclick="if(currentPlayingLecture)downloadLecture(currentPlayingLecture)">⬇️ تنزيل</button>
   </div>
   <video id="videoEl" controls playsinline preload="metadata"></video>
+  <iframe id="ytFrame" class="hide" style="flex:1;width:100%;border:none"></iframe>
   <div class="playerControls">
     <button data-speed="0.75" onclick="setSpeed(0.75)">0.75×</button>
     <button data-speed="1" class="active" onclick="setSpeed(1)">1×</button>
     <button data-speed="1.25" onclick="setSpeed(1.25)">1.25×</button>
     <button data-speed="1.5" onclick="setSpeed(1.5)">1.5×</button>
     <button data-speed="2" onclick="setSpeed(2)">2×</button>
-  </div>
-</div>
-
-<!-- نافذة إضافة محاضرة -->
-<div class="modal" id="addModal">
-  <div class="modalBox">
-    <h3 id="modalTitle">إضافة محاضرة جديدة</h3>
-    <input id="lecTitleInput" placeholder="اسم المحاضرة">
-    <select id="lecTeacherSelect"></select>
-    <select id="lecBatchSelect">
-      <option value="2026">دفعة 2026</option>
-      <option value="2025">دفعة 2025</option>
-    </select>
-    <input id="lecUrlInput" placeholder="https://... (رابط mp4 أو يوتيوب)">
-    <div class="sub" id="uploadStatus"></div>
-    <button class="btnBlue" onclick="saveLecture()">حفظ ونشر</button>
-    <button class="btnSoft" onclick="closeAddModal()">إلغاء</button>
   </div>
 </div>
 
@@ -266,7 +209,18 @@ body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px}
   </div>
   <iframe id="pdfFrame" style="flex:1;width:100%;border:none;background:#fff"></iframe>
 </div>
-<input type="file" id="pdfInput" accept="application/pdf" class="hide" onchange="onPdfPicked(event)">
+
+<!-- نافذة إضافة محاضرة -->
+<div class="modal" id="addModal">
+  <div class="modalBox">
+    <h3 id="modalTitle">إضافة محاضرة جديدة</h3>
+    <input id="lecTitleInput" placeholder="اسم المحاضرة">
+    <select id="lecTeacherSelect"></select>
+    <input id="lecUrlInput" placeholder="رابط فيديو (mp4 أو يوتيوب)">
+    <button class="btnBlue" onclick="saveLecture()">حفظ ونشر</button>
+    <button class="btnSoft" onclick="closeAddModal()">إلغاء</button>
+  </div>
+</div>
 
 <script src="./app.js"></script>
 </body>
