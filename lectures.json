@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-22T02:23:31.832Z",
+  "lectures": [
+    {
+      "id": "l1797906210947",
+      "teacherId": "t1",
+      "teacherName": "حسين محمد 2026",
+      "subject": "مدرس مادة الفيزياء",
+      "batch": "2026",
+      "title": "المتسعة",
+      "url": "https://github.com/yaiiiiioooo8-code/ali/releases/download/v1.0.0/VID_._.mp4",
+      "updatedAt": "2026-12-22T02:23:30.948Z"
+    }
+  ]
+}
