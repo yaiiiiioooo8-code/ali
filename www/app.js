@@ -29,6 +29,17 @@ function store(k, v) {
   }
 }
 
+// ===== كشف نوع الرابط =====
+function isDrive(url){ return url && url.includes('drive.google.com'); }
+function isYoutube(url){ return url && (url.includes('youtube.com') || url.includes('youtu.be')); }
+function isVideo(url){ return url && (url.match(/\.(mp4|webm|ogg|mov|m4v)(\?|$)/i) || url.includes('releases/download') || url.includes('raw.githubusercontent.com')); }
+function isPdf(url){ return url && url.match(/\.pdf(\?|$)/i); }
+function driveId(url){ let m = String(url).match(/[?&]id=([\w-]+)/) || String(url).match(/\/d\/([\w-]+)/); return m ? m[1] : null; }
+function driveView(url){ let id = driveId(url); return id ? 'https://drive.google.com/uc?export=download&id=' + id : url; }
+function driveEmbed(url){ let id = driveId(url); return id ? 'https://drive.google.com/file/d/' + id + '/preview' : url; }
+function youtubeId(url){ let m = String(url).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?[^ ]*v=|shorts\/|embed\/|live\/|v\/))([\w-]{6,})/); return m ? m[1] : null; }
+
+// ===== شاشة الدخول =====
 function initSplash() {
   const splash = $('splash');
   if (!splash) return;
@@ -42,6 +53,7 @@ function initSplash() {
   }, 3000);
 }
 
+// ===== المالك =====
 let ownerClicks = 0;
 function initOwner() {
   if (localStorage.getItem('isOwner')) document.body.classList.add('owner');
@@ -70,6 +82,7 @@ function initOwner() {
   }
 }
 
+// ===== الصفحات =====
 function showPage(id, el) {
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id));
   document.querySelectorAll('nav div').forEach(d => d.classList.remove('on'));
@@ -78,12 +91,14 @@ function showPage(id, el) {
   drawFolders();
 }
 
+// ===== العداد =====
 function tick() {
   let n = new Date();
   if ($('clock')) $('clock').textContent = n.toLocaleTimeString('en-GB');
   if ($('dateLine')) $('dateLine').textContent = n.toLocaleDateString('ar-IQ', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 }
 
+// ===== المذاكرة =====
 let studySec = +(localStorage.getItem('studySec') || 0);
 let studyRun = null;
 function drawStudy() {
@@ -93,69 +108,12 @@ function drawStudy() {
   if ($('studyT')) $('studyT').textContent = h + ':' + m + ':' + x;
 }
 function studyToggle() {
-  if (studyRun) {
-    clearInterval(studyRun); studyRun = null;
-    $('studyBtn').textContent = '▶️ أكمل المذاكرة';
-  } else {
-    studyRun = setInterval(() => {
-      studySec++;
-      localStorage.setItem('studySec', studySec);
-      drawStudy();
-    }, 1000);
-    $('studyBtn').textContent = '⏸️ إيقاف';
-  }
+  if (studyRun) { clearInterval(studyRun); studyRun = null; $('studyBtn').textContent = '▶️ أكمل المذاكرة'; }
+  else { studyRun = setInterval(() => { studySec++; localStorage.setItem('studySec', studySec); drawStudy(); }, 1000); $('studyBtn').textContent = '⏸️ إيقاف'; }
 }
 function studyReset() { studySec = 0; localStorage.setItem('studySec', 0); drawStudy(); }
 
-// ===== رفع ملف إلى GitHub =====
-async function uploadToGithub(file, prefix) {
-  let token = localStorage.getItem('ghToken');
-  if (!token) { alert('اربط GitHub أول من زر 🔑'); return null; }
-  return new Promise((resolve) => {
-    let reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        let base64 = reader.result.split(',')[1];
-        let cleanName = file.name.replace(/[^\w.\-]+/g, '_');
-        let path = prefix + '/' + Date.now() + '-' + cleanName;
-        let res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + path, {
-          method: 'PUT',
-          headers: {
-            Authorization: 'Bearer ' + token,
-            Accept: 'application/vnd.github+json'
-          },
-          body: JSON.stringify({ message: 'رفع ' + file.name, content: base64 })
-        });
-        if (!res.ok) {
-          alert('فشل الرفع، رمز الخطأ: ' + res.status);
-          resolve(null);
-          return;
-        }
-        let url = 'https://raw.githubusercontent.com/' + REPO + '/main/' + path;
-        resolve(url);
-      } catch(e) {
-        alert('خطأ: ' + e.message);
-        resolve(null);
-      }
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-// ===== مساعد Drive =====
-function driveId(url) {
-  let m = String(url).match(/[?&]id=([\w-]+)/) || String(url).match(/\/d\/([\w-]+)/);
-  return m ? m[1] : null;
-}
-function driveView(url) {
-  let id = driveId(url);
-  return id ? 'https://drive.google.com/uc?export=download&id=' + id : url;
-}
-function driveEmbed(url) {
-  let id = driveId(url);
-  return id ? 'https://drive.google.com/file/d/' + id + '/preview' : url;
-}
-
+// ===== الاقتباسات =====
 const DEFQ = ['العلم في الصغر كالنقش على الحجر','من جدّ وجد، ومن زرع حصد','الوقت كالسيف إن لم تقطعه قطعك','اطلبوا العلم من المهد إلى اللحد'];
 quotes = quotes.filter(x => !DEFQ.includes(x.q));
 function drawQuote() {
@@ -169,18 +127,12 @@ function drawQuote() {
   if ($('quoteBy')) $('quoteBy').textContent = quotes[qi].a ? '— ' + quotes[qi].a : '';
 }
 function nextQuote() { if (!quotes.length) return; qi = (qi + 1) % quotes.length; drawQuote(); }
-function addQuote() {
-  let q = prompt('اكتب الاقتباس'); if (!q) return;
-  let a = prompt('من قائله؟ (اختياري)') || '';
-  quotes.push({q, a}); qi = quotes.length - 1;
-  store('quotes', quotes); drawQuote();
-}
+function addQuote() { let q = prompt('اكتب الاقتباس'); if (!q) return; let a = prompt('من قائله؟ (اختياري)') || ''; quotes.push({q, a}); qi = quotes.length - 1; store('quotes', quotes); drawQuote(); }
 function delQuote() { if (!quotes.length) return; quotes.splice(qi, 1); store('quotes', quotes); drawQuote(); }
 
-// ===== المواد =====
+// ===== المواد PDF =====
 function renderSubjects() {
-  let num = $('num');
-  let list = $('list');
+  let num = $('num'), list = $('list');
   if (!num || !list) return;
   num.textContent = subjects.length + ' مواد';
   list.innerHTML = subjects.length ? subjects.map((s, i) => `
@@ -199,6 +151,7 @@ function renderSubjects() {
       <div style="margin-top:10px">
         <button class="btn small ownerOnly" onclick="renameS(${i})">✏️ تعديل</button>
         <button class="btn small del ownerOnly" onclick="delS(${i})">🗑 حذف</button>
+        <button class="btn small ownerOnly" onclick="addPdfByUrl(${i})">🔗 إضافة PDF برابط</button>
         <label class="btn small ownerOnly" style="display:inline-block;cursor:pointer">
           📄 + رفع PDF (صغير)
           <input type="file" accept="application/pdf" multiple hidden onchange="addPdf(${i},this)">
@@ -209,54 +162,38 @@ function renderSubjects() {
   `).join('') : '<p style="text-align:center;opacity:.6">ماكو مواد بعد</p>';
 }
 function saveS(){ store('subjects', subjects); renderSubjects(); }
-function addSubject(){
-  let ar = prompt('اسم المادة بالعربي'); if (!ar) return;
-  subjects.push({ar, en: prompt('English name') || '', pdfs: []});
-  saveS();
-}
+function addSubject(){ let ar = prompt('اسم المادة بالعربي'); if (!ar) return; subjects.push({ar, en: prompt('English name') || '', pdfs: []}); saveS(); }
 function delS(i){ if (!confirm('حذف المادة وكل ملفاتها؟')) return; subjects.splice(i, 1); saveS(); }
-function renameS(i){
-  let ar = prompt('اسم المادة', subjects[i].ar); if (ar) subjects[i].ar = ar;
-  let en = prompt('English name', subjects[i].en || ''); if (en !== null) subjects[i].en = en;
-  saveS();
-}
+function renameS(i){ let ar = prompt('اسم المادة', subjects[i].ar); if (ar) subjects[i].ar = ar; let en = prompt('English name', subjects[i].en || ''); if (en !== null) subjects[i].en = en; saveS(); }
 function delPdf(i, j){ if (!confirm('حذف الملف؟')) return; subjects[i].pdfs.splice(j, 1); saveS(); }
 
-// رفع PDF — الحد 2MB، الأكبر Drive
 async function addPdf(i, input){
-  let files = [...input.files];
-  input.value = '';
+  let files = [...input.files]; input.value = '';
   if (!files.length) return;
   if (!localStorage.getItem('ghToken')) { alert('اربط GitHub أول من زر 🔑'); return; }
-  
   for (let f of files) {
     if (f.size > 2000000) {
-      let useDrive = confirm('الملف ' + f.name + ' حجمه ' + Math.round(f.size/1048576) + ' MB (كبير).\nهل تبي ترفعه على Google Drive؟\n(أنصح نعم)');
-      if (useDrive) {
-        addDrivePdf(i);
-        return;
-      }
+      let useDrive = confirm('الملف ' + f.name + ' حجمه ' + Math.round(f.size/1048576) + ' MB (كبير).\nهل تبي ترفعه على Google Drive؟');
+      if (useDrive) { addDrivePdf(i); return; }
       continue;
     }
-    alert('جاي أرفع ' + f.name + ' ... انتظر');
     let url = await uploadToGithub(f, 'files');
-    if (url) {
-      (subjects[i].pdfs = subjects[i].pdfs || []).push({ name: f.name, data: url });
-      saveS();
-      alert('✅ انرفع: ' + f.name);
-    }
+    if (url) { (subjects[i].pdfs = subjects[i].pdfs || []).push({ name: f.name, data: url }); saveS(); alert('✅ انرفع: ' + f.name); }
   }
 }
 function addDrivePdf(i){
-  let u = prompt('رابط Google Drive'); if (!u) return;
-  let m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/);
-  if (!m) return alert('رابط غلط');
+  let u = prompt('الصق رابط PDF (Google Drive / GitHub / أي رابط)'); if (!u) return;
   let name = prompt('اسم الملف') || 'ملف PDF';
-  (subjects[i].pdfs = subjects[i].pdfs || []).push({
-    name,
-    data: 'https://drive.google.com/uc?export=download&id=' + m[1]
-  });
+  (subjects[i].pdfs = subjects[i].pdfs || []).push({ name, data: u.trim() });
   saveS();
+  alert('✅ انضاف');
+}
+function addPdfByUrl(i){
+  let u = prompt('الصق رابط PDF (GitHub Raw / Google Drive / أي رابط)'); if (!u) return;
+  let name = prompt('اسم الملف') || 'ملف PDF';
+  (subjects[i].pdfs = subjects[i].pdfs || []).push({ name, data: u.trim() });
+  saveS();
+  alert('✅ انضاف');
 }
 
 // ===== المحاضرات =====
@@ -265,19 +202,21 @@ function drawLecs(){
   let filtered = lecs.filter(l => (l.subj || 'عام') === cur.lectures);
   el.innerHTML = filtered.map(l => {
     let i = lecs.indexOf(l);
-    let isDrive = l.data && l.data.includes('drive.google.com');
     return `
       <div class="card">
         <h3>${l.title}</h3>
         ${l.yt 
           ? `<iframe src="https://www.youtube.com/embed/${l.yt}" allowfullscreen></iframe>
              <a class="dl" href="https://youtu.be/${l.yt}" target="_blank">▶️ يوتيوب</a>`
-          : isDrive
+          : isDrive(l.data)
             ? `<iframe src="${driveEmbed(l.data)}" allow="autoplay" allowfullscreen style="width:100%;aspect-ratio:16/9;border:none;border-radius:14px"></iframe>
-               <a class="dl" href="${driveView(l.data)}" target="_blank">⬇ فتح/تحميل من Drive</a>`
-            : `<video src="${l.data}" controls></video>
-               <button class="dl" onclick="downloadFile('${l.data}','${l.title}.mp4','inside')">💾 داخل التطبيق</button>
-               <button class="dl" onclick="downloadFile('${l.data}','${l.title}.mp4','device')">📱 على الجهاز</button>`
+               <a class="dl" href="${driveView(l.data)}" target="_blank">⬇ فتح من Drive</a>`
+            : isYoutube(l.data)
+              ? `<iframe src="https://www.youtube.com/embed/${youtubeId(l.data)}" allowfullscreen></iframe>
+                 <a class="dl" href="${l.data}" target="_blank">▶️ يوتيوب</a>`
+              : `<video src="${l.data}" controls preload="metadata" style="width:100%;border-radius:14px"></video>
+                 <button class="dl" onclick="downloadFile('${l.data}','${l.title}.mp4','inside')">💾 داخل التطبيق</button>
+                 <button class="dl" onclick="downloadFile('${l.data}','${l.title}.mp4','device')">📱 على الجهاز</button>`
         }
         <button class="btn small del ownerOnly" onclick="delLec(${i})">🗑 حذف</button>
       </div>
@@ -287,7 +226,7 @@ function drawLecs(){
 function saveLecs(){ store('lectures', lecs); drawLecs(); }
 function delLec(i){ if (!confirm('حذف المحاضرة؟')) return; lecs.splice(i, 1); saveLecs(); }
 function addYoutube(){
-  let u = prompt('رابط اليوتيوب'); if (!u) return;
+  let u = prompt('الصق رابط اليوتيوب'); if (!u) return;
   let m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?[^ ]*v=|shorts\/|embed\/|live\/|v\/))([\w-]{6,})/);
   if (!m) return alert('رابط غلط');
   lecs.push({subj: cur.lectures, title: prompt('عنوان المحاضرة') || 'محاضرة', yt: m[1]});
@@ -297,35 +236,25 @@ async function uploadVids(input){
   let files = [...input.files]; input.value = '';
   if (!files.length) return;
   if (!localStorage.getItem('ghToken')) { alert('اربط GitHub أول'); return; }
-  
   for (let f of files) {
     if (f.size > 2000000) {
-      let useDrive = confirm('الفيديو ' + f.name + ' حجمه ' + Math.round(f.size/1048576) + ' MB (كبير).\nهل تبي ترفعه على Google Drive؟\n(أنصح نعم)');
-      if (useDrive) {
-        addLecDrive();
-        return;
-      }
+      let useDrive = confirm('الفيديو ' + f.name + ' حجمه ' + Math.round(f.size/1048576) + ' MB (كبير).\nهل تبي ترفعه على Google Drive؟');
+      if (useDrive) { addLecDrive(); return; }
       continue;
     }
-    alert('جاي أرفع الفيديو ' + f.name + ' ... انتظر');
     let url = await uploadToGithub(f, 'videos');
-    if (url) {
-      lecs.push({subj: cur.lectures, title: f.name, data: url});
-      saveLecs();
-      alert('✅ انرفع الفيديو');
-    }
+    if (url) { lecs.push({subj: cur.lectures, title: f.name, data: url}); saveLecs(); alert('✅ انرفع الفيديو'); }
   }
 }
 function addLecDrive(){
-  let u = prompt('رابط فيديو Google Drive'); if (!u) return;
-  let m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/);
-  if (!m) return alert('رابط غلط');
+  let u = prompt('الصق رابط الفيديو (Google Drive / GitHub Releases / GitHub Raw / يوتيوب / أي رابط)'); if (!u) return;
   lecs.push({
     subj: cur.lectures,
     title: prompt('العنوان') || 'محاضرة',
-    data: 'https://drive.google.com/uc?export=download&id=' + m[1]
+    data: u.trim()
   });
   saveLecs();
+  alert('✅ انضافت المحاضرة');
 }
 
 // ===== الأسئلة =====
@@ -345,12 +274,7 @@ function drawQAs(){
   }).join('') || '<p style="text-align:center;opacity:.6">ماكو أسئلة</p>';
 }
 function delQA(i){ qas.splice(i, 1); store('qas', qas); drawQAs(); }
-function addQA(){
-  let q = prompt('السؤال'); if (!q) return;
-  let a = prompt('الجواب'); if (!a) return;
-  qas.push({subj: cur.questions, q, a});
-  store('qas', qas); drawQAs();
-}
+function addQA(){ let q = prompt('السؤال'); if (!q) return; let a = prompt('الجواب'); if (!a) return; qas.push({subj: cur.questions, q, a}); store('qas', qas); drawQAs(); }
 function drawQs(){
   let el = $('qaList'); if (!el) return;
   let filtered = qs.filter(q => (q.subj || 'عام') === cur.questions);
@@ -416,18 +340,10 @@ async function uploadImgs(input){
   let files = [...input.files]; input.value = '';
   if (!files.length) return;
   if (!localStorage.getItem('ghToken')) { alert('اربط GitHub أول'); return; }
-  
   for (let f of files) {
-    if (f.size > 2000000) {
-      alert('الصورة ' + f.name + ' كبيرة (' + Math.round(f.size/1048576) + 'MB)\nاختر صورة أصغر');
-      continue;
-    }
+    if (f.size > 2000000) { alert('الصورة ' + f.name + ' كبيرة'); continue; }
     let url = await uploadToGithub(f, 'images');
-    if (url) {
-      imgs.push({src: url, subj: cur.taskheet});
-      store('taskheetImgs', imgs);
-      drawImgs();
-    }
+    if (url) { imgs.push({src: url, subj: cur.taskheet}); store('taskheetImgs', imgs); drawImgs(); }
   }
 }
 
@@ -438,14 +354,10 @@ function drawFinal(){
     <div class="card">
       <h3>📚 ${s.ar}</h3>
       <div>${(s.items || []).map((x, j) => {
-        if (x.type === 'yt') {
-          return `<div style="margin:14px 0"><h3>${x.name}</h3><iframe src="https://www.youtube.com/embed/${x.yt}" allowfullscreen></iframe></div>`;
-        }
+        if (x.type === 'yt') return `<div style="margin:14px 0"><h3>${x.name}</h3><iframe src="https://www.youtube.com/embed/${x.yt}" allowfullscreen></iframe></div>`;
         if (x.type === 'video') {
-          let isDrive = x.data && x.data.includes('drive.google.com');
-          return isDrive
-            ? `<div style="margin:14px 0"><h3>🎬 ${x.name}</h3><iframe src="${driveEmbed(x.data)}" allow="autoplay" allowfullscreen style="width:100%;aspect-ratio:16/9;border:none;border-radius:14px"></iframe><a class="dl" href="${driveView(x.data)}" target="_blank">⬇ فتح من Drive</a></div>`
-            : `<div style="margin:14px 0"><h3>🎬 ${x.name}</h3><video src="${x.data}" controls></video><button class="dl" onclick="downloadFile('${x.data}','${x.name}.mp4','device')">📱 الجهاز</button></div>`;
+          if (isDrive(x.data)) return `<div style="margin:14px 0"><h3>🎬 ${x.name}</h3><iframe src="${driveEmbed(x.data)}" allow="autoplay" allowfullscreen style="width:100%;aspect-ratio:16/9;border:none;border-radius:14px"></iframe><a class="dl" href="${driveView(x.data)}" target="_blank">⬇ فتح من Drive</a></div>`;
+          return `<div style="margin:14px 0"><h3>🎬 ${x.name}</h3><video src="${x.data}" controls style="width:100%;border-radius:14px"></video><button class="dl" onclick="downloadFile('${x.data}','${x.name}.mp4','device')">📱 الجهاز</button></div>`;
         }
         return `<div style="margin:10px 0">📄 ${x.name} <a class="dl" href="${driveView(x.data)}" download>⬇</a></div>`;
       }).join('')}</div>
@@ -456,18 +368,13 @@ function drawFinal(){
   `).join('') : '<p style="text-align:center;opacity:.6">ماكو مواد</p>';
 }
 function saveFinal(){ store('finalSubs', finalSubs); drawFinal(); }
-function addFinalSub(){
-  let ar = prompt('اسم المادة'); if (!ar) return;
-  finalSubs.push({ar, items: []});
-  saveFinal();
-}
+function addFinalSub(){ let ar = prompt('اسم المادة'); if (!ar) return; finalSubs.push({ar, items: []}); saveFinal(); }
 function delFinalSub(i){ if (!confirm('حذف المادة؟')) return; finalSubs.splice(i, 1); saveFinal(); }
 
-// ===== المجلدات + زر إضافة مادة في كل قسم =====
+// ===== المجلدات =====
 function drawFolders(){
   ['lectures', 'questions', 'exams', 'taskheet'].forEach(sec => {
-    let el = $('fold-' + sec);
-    if (!el) return;
+    let el = $('fold-' + sec); if (!el) return;
     let folders = ['عام', ...(secSubjects[sec] || [])];
     if (!folders.includes(cur[sec])) cur[sec] = 'عام';
     el.innerHTML = folders.map(n => `
@@ -478,13 +385,7 @@ function drawFolders(){
       + `<button class="btn small ownerOnly" onclick="addSecSub('${sec}')">+ إضافة مادة</button>`;
   });
 }
-
-function pickSub(sec, n){
-  cur[sec] = n;
-  drawFolders();
-  drawLecs(); drawQAs(); drawQs(); drawExams(); drawImgs();
-}
-
+function pickSub(sec, n){ cur[sec] = n; drawFolders(); drawLecs(); drawQAs(); drawQs(); drawExams(); drawImgs(); }
 function addSecSub(sec){
   let ar = prompt('اسم المادة الجديدة'); if (!ar) return;
   ar = ar.trim();
@@ -496,10 +397,8 @@ function addSecSub(sec){
   pickSub(sec, ar);
   alert('✅ انضافت مادة: ' + ar);
 }
-
 function delSecSub(sec){
-  let n = cur[sec];
-  if (n == 'عام') return;
+  let n = cur[sec]; if (n == 'عام') return;
   if (!confirm('حذف مادة ' + n + ' من هذا القسم فقط؟')) return;
   secSubjects[sec] = (secSubjects[sec] || []).filter(x => x != n);
   if (sec == 'lectures') { lecs = lecs.filter(x => (x.subj || 'عام') != n); store('lectures', lecs); drawLecs(); }
@@ -510,6 +409,30 @@ function delSecSub(sec){
   store('secSubjects', secSubjects);
   drawFolders();
   pickSub(sec, 'عام');
+}
+
+// ===== رفع إلى GitHub =====
+async function uploadToGithub(file, prefix) {
+  let token = localStorage.getItem('ghToken');
+  if (!token) { alert('اربط GitHub أول من زر 🔑'); return null; }
+  return new Promise((resolve) => {
+    let reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        let base64 = reader.result.split(',')[1];
+        let cleanName = file.name.replace(/[^\w.\-]+/g, '_');
+        let path = prefix + '/' + Date.now() + '-' + cleanName;
+        let res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + path, {
+          method: 'PUT',
+          headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
+          body: JSON.stringify({ message: 'رفع ' + file.name, content: base64 })
+        });
+        if (!res.ok) { alert('فشل الرفع، رمز الخطأ: ' + res.status); resolve(null); return; }
+        resolve('https://raw.githubusercontent.com/' + REPO + '/main/' + path);
+      } catch(e) { alert('خطأ: ' + e.message); resolve(null); }
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 // ===== التحميل =====
@@ -525,32 +448,19 @@ async function downloadFile(url, filename, mode){
         r.readAsDataURL(blob);
       });
       let dir = mode === 'inside' ? Directory.Data : Directory.Documents;
-      await Filesystem.writeFile({
-        path: 'downloads/' + filename,
-        data: base64,
-        directory: dir,
-        recursive: true
-      });
+      await Filesystem.writeFile({ path: 'downloads/' + filename, data: base64, directory: dir, recursive: true });
       alert('✅ تم التحميل: ' + filename);
     } else {
       let a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
+      a.href = url; a.download = filename; a.click();
     }
-  } catch(e) {
-    alert('❌ فشل: ' + e.message);
-  }
+  } catch(e) { alert('❌ فشل: ' + e.message); }
 }
 
 // ===== GitHub Sync =====
 function linkGithub(){
   let t = prompt('الصق توكن GitHub:');
-  if (t) {
-    localStorage.setItem('ghToken', t.trim());
-    alert('✅ تم الربط');
-    pushData();
-  }
+  if (t) { localStorage.setItem('ghToken', t.trim()); alert('✅ تم الربط'); pushData(); }
 }
 let pushTimer;
 function pushData(){
@@ -559,18 +469,14 @@ function pushData(){
   clearTimeout(pushTimer);
   pushTimer = setTimeout(async () => {
     try {
-      let data = {
-        updated: Date.now(),
-        subjects, lecs, qas, qs, exams, imgs, finalSubs, quotes, secSubjects
-      };
+      let data = { updated: Date.now(), subjects, lecs, qas, qs, exams, imgs, finalSubs, quotes, secSubjects };
       let content = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
       let headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
       let sha;
       let r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DATA_FILE}`, {headers});
       if (r.ok) sha = (await r.json()).sha;
       await fetch(`https://api.github.com/repos/${REPO}/contents/${DATA_FILE}`, {
-        method: 'PUT',
-        headers,
+        method: 'PUT', headers,
         body: JSON.stringify({message: 'تحديث البيانات', content, sha})
       });
     } catch(e) {}
@@ -626,8 +532,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(nextQuote, 30000);
   pullData();
   renderAll();
-  setTimeout(() => {
-    if (window.restoreWinterState) window.restoreWinterState();
-  }, 500);
+  setTimeout(() => { if (window.restoreWinterState) window.restoreWinterState(); }, 500);
   setTimeout(() => pushData(), 3000);
 });
