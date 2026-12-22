@@ -120,51 +120,73 @@ function nextQuote() { if (!quotes.length) return; qi = (qi + 1) % quotes.length
 function addQuote() { let q = prompt('اكتب الاقتباس'); if (!q) return; let a = prompt('من قائله؟ (اختياري)') || ''; quotes.push({q, a}); qi = quotes.length - 1; store('quotes', quotes); drawQuote(); }
 function delQuote() { if (!quotes.length) return; quotes.splice(qi, 1); store('quotes', quotes); drawQuote(); }
 
-// ===== التحميلات =====
-function addToDownloads(url, name, type) {
-  if (downloads.some(d => d.url === url)) return;
-  downloads.unshift({ url, name, type: type || 'file', date: Date.now() });
+// ===== التحميلات (بدون نت) =====
+function addToDownloads(localPath, name, type, remoteUrl) {
+  if (downloads.some(d => d.localPath === localPath)) return;
+  downloads.unshift({
+    localPath: localPath,
+    name: name,
+    type: type || 'file',
+    remoteUrl: remoteUrl || '',
+    date: Date.now()
+  });
   localStorage.setItem('downloads', JSON.stringify(downloads));
   drawDownloads();
 }
+
 function drawDownloads() {
   let el = $('downloadsList'); if (!el) return;
   if (!downloads.length) {
-    el.innerHTML = '<p style="text-align:center;opacity:.6;padding:30px">ماكو تحميلات بعد</p>';
+    el.innerHTML = '<p style="text-align:center;opacity:.6;padding:30px">ماكو تحميلات بعد<br><small>اضغط 💾 داخل التطبيق على أي فيديو أو PDF</small></p>';
     return;
   }
   el.innerHTML = downloads.map((d, i) => `
     <div class="card">
       <h3>${d.type === 'video' ? '🎬' : d.type === 'pdf' ? '📄' : '📎'} ${d.name}</h3>
-      <small style="opacity:.6">${new Date(d.date).toLocaleDateString('ar-IQ')}</small>
+      <small style="opacity:.6">${new Date(d.date).toLocaleDateString('ar-IQ')} • بدون نت ✅</small>
       ${d.type === 'video' 
-        ? `<video src="${d.url}" controls style="width:100%;border-radius:14px;margin-top:10px"></video>`
-        : `<a class="dl" href="${d.url}" target="_blank">⬇ فتح الملف</a>`
+        ? `<video src="${d.localPath}" controls style="width:100%;border-radius:14px;margin-top:10px"></video>`
+        : `<a class="dl" href="${d.localPath}" target="_blank">⬇ فتح الملف</a>`
       }
-      <button class="btn small del" onclick="removeDownload(${i})">🗑 حذف</button>
+      <button class="btn small del" onclick="removeDownload(${i})">🗑 حذف من الجهاز</button>
     </div>
   `).join('');
 }
+
 function removeDownload(i) {
-  if (!confirm('حذف من التحميلات؟')) return;
+  if (!confirm('حذف الملف من الجهاز؟')) return;
+  let d = downloads[i];
+  // حذف الملف الفعلي
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+    const Filesystem = window.Capacitor.Plugins.Filesystem;
+    Filesystem.deleteFile({ path: d.localPath }).catch(() => {});
+  }
   downloads.splice(i, 1);
   localStorage.setItem('downloads', JSON.stringify(downloads));
   drawDownloads();
 }
+
 function clearDownloads() {
   if (!downloads.length) return;
-  if (!confirm('حذف كل التحميلات؟')) return;
+  if (!confirm('حذف كل التحميلات من الجهاز؟')) return;
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+    const Filesystem = window.Capacitor.Plugins.Filesystem;
+    downloads.forEach(d => {
+      Filesystem.deleteFile({ path: d.localPath }).catch(() => {});
+    });
+  }
   downloads = [];
   localStorage.setItem('downloads', JSON.stringify(downloads));
   drawDownloads();
 }
 
+// ===== تحميل الملف فعلياً (بدون نت) =====
 async function downloadFile(url, filename, mode){
   try {
-    let type = filename.match(/\.(mp4|webm|mov|m4v)$/i) ? 'video' : filename.match(/\.pdf$/i) ? 'pdf' : 'file';
-    addToDownloads(url, filename, type);
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
       const Filesystem = window.Capacitor.Plugins.Filesystem;
+      
+      // تحميل الملف
       let blob = await (await fetch(url)).blob();
       let base64 = await new Promise((res, rej) => {
         let r = new FileReader();
@@ -172,16 +194,35 @@ async function downloadFile(url, filename, mode){
         r.onerror = rej;
         r.readAsDataURL(blob);
       });
+      
+      // حفظ في المكان المطلوب
       let dir = mode === 'inside' ? 'DATA' : 'EXTERNAL';
-      await Filesystem.writeFile({ path: 'downloads/' + filename, data: base64, directory: dir, recursive: true });
-      alert('✅ تم التحميل: ' + filename);
+      let path = 'downloads/' + filename.replace(/[^\w.\-]+/g, '_');
+      
+      let result = await Filesystem.writeFile({
+        path: path,
+        data: base64,
+        directory: dir,
+        recursive: true
+      });
+      
+      // الحصول على URI المحلي
+     // تحويل المسار المحلي إلى رابط يشتغل داخل التطبيق
+let fileUrl = result.uri;
+if (window.Capacitor && window.Capacitor.convertFileSrc) {
+  fileUrl = window.Capacitor.convertFileSrc(result.uri);
+}
+      
+      // إضافة للتحميلات
+      let type = filename.match(/\.(mp4|webm|mov|m4v)$/i) ? 'video' : filename.match(/\.pdf$/i) ? 'pdf' : 'file';
+      addToDownloads(fileUrl, filename, type, url);
+      
+      alert('✅ تم التحميل: ' + filename + '\n📱 الملف محفوظ على الجهاز — يشتغل بدون نت');
     } else {
       let a = document.createElement('a'); a.href = url; a.download = filename; a.click();
     }
   } catch(e) { alert('❌ فشل: ' + e.message); }
-}
-
-// ===== المواد =====
+}// ===== المواد =====
 function renderSubjects() {
   let num = $('num'), list = $('list');
   if (!num || !list) return;
