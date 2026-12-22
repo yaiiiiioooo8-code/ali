@@ -1,4 +1,4 @@
-// ===== WINTER.JS — ثلج + أضواء + خلفية + ثيمات + زر ＋ =====
+// ===== WINTER.JS — الحفظ الثابت + تصحيح ألوان الثيمات =====
 (function() {
   'use strict';
 
@@ -13,7 +13,23 @@
   musicAudio.loop = true;
   musicAudio.volume = 0.55;
 
-  // ===== 1. الخلفية =====
+  // ===== قائمة الثيمات الصحيحة (كل دائرة تطابق لونها الحقيقي) =====
+  const MY_THEMES = [
+    {name:'أخضر ليموني', bg:'#070b1d', card:'#24103f', card2:'#3b1d63', accent:'#b7f34a', nav:'#1c0b33', txt:'#fff'},
+    {name:'ذهبي',       bg:'#0a1428', card:'#12233f', card2:'#1b3358', accent:'#ffd166', nav:'#0d1b33', txt:'#fff'},
+    {name:'وردي',       bg:'#1d0a18', card:'#38142c', card2:'#55203f', accent:'#ff9ecb', nav:'#2a0f22', txt:'#fff'},
+    {name:'أخضر',       bg:'#06180f', card:'#0d2b1a', card2:'#16402a', accent:'#7CFC9A', nav:'#092114', txt:'#fff'},
+    {name:'أسود',       bg:'#000000', card:'#161616', card2:'#262626', accent:'#ffffff', nav:'#0d0d0d', txt:'#fff'},
+    {name:'أبيض',       bg:'#ffffff', card:'#f2f2f7', card2:'#e3e3ec', accent:'#7c3aed', nav:'#ffffff', txt:'#14141c'},
+    {name:'ذهبي فاتح',  bg:'#f6efe2', card:'#efe2cb', card2:'#e0cda6', accent:'#a8741a', nav:'#efe2cb', txt:'#3b2d1a'},
+    {name:'أزرق',       bg:'#0d0d1a', card:'#1a1a33', card2:'#25254a', accent:'#00d4ff', nav:'#0a0a15', txt:'#fff'},
+    {name:'أحمر',       bg:'#1a0a0a', card:'#3d1515', card2:'#5c1f1f', accent:'#ff6b6b', nav:'#2a0808', txt:'#fff'},
+    {name:'أخضر فاتح',  bg:'#0a1a0a', card:'#1a3d1a', card2:'#1f5c1f', accent:'#4dff88', nav:'#081a08', txt:'#fff'},
+    {name:'وردي فاتح',  bg:'#1a0a1a', card:'#3d153d', card2:'#5c1f5c', accent:'#ff7bff', nav:'#2a082a', txt:'#fff'},
+    {name:'أصفر',       bg:'#1a1a0a', card:'#3d3d15', card2:'#5c5c1f', accent:'#ffff4d', nav:'#2a2a08', txt:'#fff'}
+  ];
+
+  // ===== تطبيق الخلفية =====
   function applyBackground() {
     let st = document.getElementById('bgStrongStyle');
     if (!st) {
@@ -34,7 +50,6 @@
     st.textContent = `html, body { background: url('./bg.jpg') center/cover no-repeat fixed !important; }`;
   }
 
-  // ===== 2. رفع المحتوى =====
   function liftContent() {
     if (document.getElementById('liftStyle')) return;
     let st = document.createElement('style');
@@ -47,7 +62,24 @@
     document.head.appendChild(st);
   }
 
-  // ===== 3. تغيير الخلفية =====
+  // ===== تطبيق ثيم معين بالكامل =====
+  function applyThemeColors(t) {
+    document.documentElement.style.setProperty('--bg', t.bg);
+    document.documentElement.style.setProperty('--card', t.card);
+    document.documentElement.style.setProperty('--card2', t.card2);
+    document.documentElement.style.setProperty('--accent', t.accent);
+    document.documentElement.style.setProperty('--nav', t.nav);
+    document.documentElement.style.setProperty('--txt', t.txt);
+    bgMode = 'theme';
+    localStorage.setItem('bgMode', 'theme');
+    localStorage.setItem('activeThemeIdx', MY_THEMES.indexOf(t));
+    applyBackground();
+    liftContent();
+    renderThemes();
+    addControls();
+  }
+
+  // ===== تغيير الخلفية =====
   window.pickCustomBg = function() {
     let inp = document.createElement('input');
     inp.type = 'file';
@@ -92,7 +124,7 @@
     addControls();
   };
 
-  // ===== 4. الثلج =====
+  // ===== الثلج =====
   function addSnow() {
     let c = document.getElementById('winterSnow');
     if (!c) {
@@ -124,7 +156,7 @@
     }
   }
 
-  // ===== 5. الأضواء =====
+  // ===== الأضواء =====
   function addLights() {
     let c = document.getElementById('xmasLights');
     if (!c) {
@@ -165,7 +197,7 @@
     }
   }
 
-  // ===== 6. الموسيقى =====
+  // ===== الموسيقى =====
   function updateMusicButton() {
     let btn = document.getElementById('musicBtn');
     if (btn) btn.textContent = musicOn ? '⏸️ إيقاف الأغنية' : '🎵 تشغيل الأغنية';
@@ -179,62 +211,38 @@
   }
   window.toggleMusic = function() { if (musicOn) pauseMusic(); else playMusic(); };
 
-  // ===== 7. زر ＋ (إضافة ثيم) — الحل النهائي =====
+  // ===== زر ＋ =====
   window.pickCustomTheme = function() {
-    // نستخدم input حقيقي مع onclick مباشر
-    let inp = document.getElementById('themeColorInput');
-    if (!inp) {
-      inp = document.createElement('input');
-      inp.id = 'themeColorInput';
-      inp.type = 'color';
-      inp.value = '#3b1d63';
-      inp.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:150px;height:150px;z-index:99999;border-radius:50%;border:5px solid #fff;box-shadow:0 0 30px rgba(0,0,0,.7);';
-      document.body.appendChild(inp);
-      
-      inp.oninput = () => {
-        document.documentElement.style.setProperty('--bg', inp.value);
-        document.documentElement.style.setProperty('--card', inp.value);
-        document.documentElement.style.setProperty('--card2', inp.value);
-        document.documentElement.style.setProperty('--accent', '#ffffff');
-        document.documentElement.style.setProperty('--nav', inp.value);
-        document.documentElement.style.setProperty('--txt', '#ffffff');
-        bgMode = 'theme';
-        localStorage.setItem('bgMode', 'theme');
-        applyBackground();
-      };
-      
-      inp.onchange = () => {
-        let color = inp.value;
-        let name = prompt('اسم الثيم') || 'ثيم ' + (customThemes.length + 1);
-        customThemes.push({name, color});
-        localStorage.setItem('customThemes', JSON.stringify(customThemes));
-        renderThemes();
-        addControls();
-        inp.remove();
-        alert('✅ تم إضافة الثيم: ' + name);
-      };
-      
-      // زر إغلاق
-      let closeBtn = document.createElement('button');
-      closeBtn.textContent = '✕';
-      closeBtn.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(calc(-50% + 100px), calc(-50% - 100px));width:40px;height:40px;border-radius:50%;background:#e53935;color:#fff;border:none;font-size:18px;font-weight:900;z-index:100000;cursor:pointer;';
-      closeBtn.onclick = () => {
-        inp.remove();
-        closeBtn.remove();
-        // إعادة الخلفية السابقة
-        applyBackground();
-      };
-      document.body.appendChild(closeBtn);
-      
-      // إغلاق تلقائي إذا ما تفاعل
-      setTimeout(() => {
-        if (inp.parentNode) {
-          inp.remove();
-          closeBtn.remove();
-        }
-      }, 30000);
-    }
+    let inp = document.createElement('input');
+    inp.type = 'color';
+    inp.value = '#3b1d63';
+    inp.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:150px;height:150px;z-index:99999;border-radius:50%;border:5px solid #fff;box-shadow:0 0 30px rgba(0,0,0,.7);';
+    document.body.appendChild(inp);
     
+    inp.oninput = () => {
+      document.documentElement.style.setProperty('--bg', inp.value);
+      document.documentElement.style.setProperty('--card', inp.value);
+      document.documentElement.style.setProperty('--card2', inp.value);
+      document.documentElement.style.setProperty('--accent', '#ffffff');
+      document.documentElement.style.setProperty('--nav', inp.value);
+      document.documentElement.style.setProperty('--txt', '#ffffff');
+      bgMode = 'theme';
+      localStorage.setItem('bgMode', 'theme');
+      applyBackground();
+    };
+    
+    inp.onchange = () => {
+      let color = inp.value;
+      let name = prompt('اسم الثيم') || 'ثيم ' + (customThemes.length + 1);
+      customThemes.push({name, color});
+      localStorage.setItem('customThemes', JSON.stringify(customThemes));
+      renderThemes();
+      addControls();
+      inp.remove();
+      alert('✅ تم إضافة الثيم: ' + name);
+    };
+    
+    inp.onblur = () => setTimeout(() => { if (inp.parentNode) inp.remove(); }, 300);
     inp.click();
   };
 
@@ -249,6 +257,7 @@
     document.documentElement.style.setProperty('--txt', '#ffffff');
     bgMode = 'theme';
     localStorage.setItem('bgMode', 'theme');
+    localStorage.setItem('activeCustomIdx', idx);
     applyBackground();
     liftContent();
     renderThemes();
@@ -263,51 +272,26 @@
     addControls();
   };
 
+  // ===== توليد الثيمات =====
   function renderThemes() {
     let grid = document.getElementById('themesGrid');
     if (!grid) return;
-    
-    // الثيمات الأصلية من الموقع (من الصورة الثانية)
-    const THEMES = [
-      // 1. الأصفر (أساسي)
-      {bg:'#0a1428', card:'#12233f', card2:'#1b3358', accent:'#ffd166', nav:'#0d1b33', txt:'#fff'},
-      // 2. الوردي
-      {bg:'#1d0a18', card:'#38142c', card2:'#55203f', accent:'#ff9ecb', nav:'#2a0f22', txt:'#fff'},
-      // 3. الأخضر
-      {bg:'#06180f', card:'#0d2b1a', card2:'#16402a', accent:'#7CFC9A', nav:'#092114', txt:'#fff'},
-      // 4. الأسود
-      {bg:'#000000', card:'#161616', card2:'#262626', accent:'#ffffff', nav:'#0d0d0d', txt:'#fff'},
-      // 5. الأبيض
-      {bg:'#ffffff', card:'#f2f2f7', card2:'#e3e3ec', accent:'#7c3aed', nav:'#ffffff', txt:'#14141c'},
-      // 6. الذهبي
-      {bg:'#f6efe2', card:'#efe2cb', card2:'#e0cda6', accent:'#a8741a', nav:'#efe2cb', txt:'#3b2d1a'},
-      // 7. الأزرق
-      {bg:'#0d0d1a', card:'#1a1a33', card2:'#25254a', accent:'#00d4ff', nav:'#0a0a15', txt:'#fff'},
-      // 8. الأحمر
-      {bg:'#1a0a0a', card:'#3d1515', card2:'#5c1f1f', accent:'#ff6b6b', nav:'#2a0808', txt:'#fff'},
-      // 9. الأخضر الفاتح
-      {bg:'#0a1a0a', card:'#1a3d1a', card2:'#1f5c1f', accent:'#4dff88', nav:'#081a08', txt:'#fff'},
-      // 10. الوردي الفاتح
-      {bg:'#1a0a1a', card:'#3d153d', card2:'#5c1f5c', accent:'#ff7bff', nav:'#2a082a', txt:'#fff'},
-      // 11. الأصفر الفاتح
-      {bg:'#1a1a0a', card:'#3d3d15', card2:'#5c5c1f', accent:'#ffff4d', nav:'#2a2a08', txt:'#fff'},
-      // 12. الافتراضي (الأخضر الليموني)
-      {bg:'#070b1d', card:'#24103f', card2:'#3b1d63', accent:'#b7f34a', nav:'#1c0b33', txt:'#fff'}
-    ];
-    
-    let base = THEMES.map((t, j) =>
-      `<button class="themeBtn" style="background:linear-gradient(135deg,${t.card2} 50%,${t.accent} 50%)" onclick="window.applyTheme(${j})"></button>`
+
+    let activeIdx = +localStorage.getItem('activeThemeIdx') || 0;
+
+    let base = MY_THEMES.map((t, j) =>
+      `<button class="themeBtn ${j===activeIdx?'active':''}" style="background:linear-gradient(135deg,${t.card2} 50%,${t.accent} 50%)" onclick="window.applyTheme(${j})" title="${t.name}"></button>`
     ).join('');
-    
+
     let custom = customThemes.map((t, j) =>
       `<button class="themeBtn custom" style="background:${t.color}" onclick="window.applyCustomTheme(${j})" oncontextmenu="window.deleteCustomTheme(${j});return false" title="${t.name}">${t.name[0]}</button>`
     ).join('');
-    
+
     grid.innerHTML = base + custom +
       `<button class="themeBtn add" style="background:linear-gradient(135deg,#666,#999)" onclick="window.pickCustomTheme()" title="إضافة ثيم">＋</button>`;
   }
 
-  // ===== 8. أزرار التحكم =====
+  // ===== أزرار التحكم =====
   function addControls() {
     let grid = document.getElementById('themesGrid');
     if (!grid || !grid.parentElement) return;
@@ -340,7 +324,7 @@
   window.toggleSnow = function() { snowOn = !snowOn; localStorage.setItem('snowOn', snowOn?'1':'0'); addSnow(); addControls(); };
   window.toggleLights = function() { lightsOn = !lightsOn; localStorage.setItem('lightsOn', lightsOn?'1':'0'); addLights(); addControls(); };
 
-  // ===== 9. CSS =====
+  // ===== CSS =====
   function addStyles() {
     if (document.getElementById('winterStyles')) return;
     const s = document.createElement('style');
@@ -366,23 +350,28 @@
       .themeBtn:active { transform: scale(.9); }
       .themeBtn.custom { border-color: rgba(255,255,255,.3); }
       .themeBtn.add { font-size:22px; border-color: rgba(255,255,255,.4); }
+      .themeBtn.active { border-color: #fff; transform: scale(1.1); box-shadow: 0 0 15px rgba(255,255,255,0.5); }
     `;
     document.head.appendChild(s);
   }
 
-  // ===== 10. عند اختيار ثيم =====
-  const origApplyTheme = window.applyTheme;
+  // ===== عند اختيار ثيم =====
   window.applyTheme = function(i) {
-    bgMode = 'theme';
-    localStorage.setItem('bgMode', 'theme');
-    applyBackground();
-    liftContent();
-    if (origApplyTheme) origApplyTheme(i);
-    renderThemes();
-    addControls();
+    let t = MY_THEMES[i];
+    if (!t) return;
+    applyThemeColors(t);
   };
 
-  // ===== 11. مدة الدخول 3 ثواني =====
+  // ===== منع app.js من تغيير الثيم =====
+  function disableOldTheme() {
+    // إذا app.js يعيد تعريف applyTheme، نجبره على استخدام نسختنا
+    Object.defineProperty(window, 'THEMES', {
+      get: function() { return MY_THEMES; },
+      set: function() {}
+    });
+  }
+
+  // ===== مدة الدخول 3 ثواني =====
   function shortenSplash() {
     let splash = document.getElementById('splash');
     if (!splash) return;
@@ -396,28 +385,35 @@
     }, 3000);
   }
 
-  // ===== 12. التشغيل =====
-  function init() {
-    // تحميل الخلفية المحفوظة من localStorage
+  // ===== استعادة الحالة عند الدخول =====
+  function restoreState() {
     let savedBgMode = localStorage.getItem('bgMode') || 'default';
     let savedCustomBg = localStorage.getItem('customBg') || '';
-    
+    let activeIdx = +localStorage.getItem('activeThemeIdx') || 0;
+
     if (savedBgMode === 'custom' && savedCustomBg) {
       bgMode = 'custom';
       customBg = savedCustomBg;
+      applyBackground();
     } else if (savedBgMode === 'theme') {
       bgMode = 'theme';
+      let t = MY_THEMES[activeIdx];
+      if (t) applyThemeColors(t);
     } else {
       bgMode = 'default';
+      applyBackground();
     }
-    
+  }
+
+  // ===== التشغيل =====
+  function init() {
     addStyles();
-    applyBackground();
     liftContent();
     addSnow();
     addLights();
     renderThemes();
     addControls();
+    restoreState();
     if (musicOn) { musicOn = false; localStorage.setItem('musicOn','0'); }
     updateMusicButton();
     shortenSplash();
@@ -425,4 +421,10 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  // إعادة تطبيق الحالة بعد 1.5 ثانية (حتى لو app.js حاول يغيرها)
+  setTimeout(restoreState, 1500);
+  setTimeout(restoreState, 3000);
+
+  console.log('✅ Winter.js loaded');
 })();
