@@ -1,6 +1,6 @@
 {
   "appId": "com.edison.app",
-  "appName": "اديسون",
+  "appName": "الذكاء الاصطناعي - كروب B",
   "webDir": "www",
   "plugins": {
     "CapacitorHttp": {
