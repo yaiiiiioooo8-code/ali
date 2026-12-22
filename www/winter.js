@@ -1,4 +1,4 @@
-// ===== WINTER.JS — ثلج واقعي + أضواء + خلفية + ثيمات مخصصة =====
+// ===== WINTER.JS — خلفية + ثيمات + ثلج + أضواء =====
 (function() {
   'use strict';
 
@@ -30,6 +30,10 @@
       document.body.prepend(overlay);
     }
 
+    // إزالة أي خلفية قديمة من body
+    document.body.style.backgroundImage = 'none';
+    document.body.style.backgroundColor = '#050a19';
+
     if (bgMode === 'theme') {
       bgLayer.style.backgroundImage = 'none';
       bgLayer.style.background = 'var(--bg, #070b1d)';
@@ -47,14 +51,17 @@
     overlay.style.background = 'rgba(5,10,25,0.55)';
   }
 
+  // ===== 2. تغيير الخلفية من الجهاز =====
   window.pickCustomBg = function() {
     let inp = document.createElement('input');
     inp.type = 'file';
     inp.accept = 'image/*';
+    inp.style.cssText = 'position:fixed;top:-1000px;left:-1000px;';
+    document.body.appendChild(inp);
     inp.onchange = () => {
-      let f = inp.files[0];
-      if (!f) return;
-      if (f.size > 4000000) { alert('الصورة كبيرة'); return; }
+      let f = inp.files && inp.files[0];
+      if (!f) { inp.remove(); return; }
+      if (f.size > 6000000) { alert('الصورة كبيرة جداً، اختر صورة أصغر'); inp.remove(); return; }
       let r = new FileReader();
       r.onload = e => {
         customBg = e.target.result;
@@ -63,8 +70,10 @@
         localStorage.setItem('bgMode', 'custom');
         applyBackground();
         addControls();
+        inp.remove();
         alert('✅ تم تغيير الخلفية');
       };
+      r.onerror = () => { alert('فشل قراءة الصورة'); inp.remove(); };
       r.readAsDataURL(f);
     };
     inp.click();
@@ -79,7 +88,7 @@
     addControls();
   };
 
-  // ===== 2. الثلج الواقعي =====
+  // ===== 3. الثلج الواقعي =====
   function addSnow() {
     let c = document.getElementById('winterSnow');
     if (!c) {
@@ -120,7 +129,7 @@
     }
   }
 
-  // ===== 3. الأضواء =====
+  // ===== 4. الأضواء =====
   function addLights() {
     let c = document.getElementById('xmasLights');
     if (!c) {
@@ -170,7 +179,7 @@
     }
   }
 
-  // ===== 4. الموسيقى =====
+  // ===== 5. الموسيقى =====
   function updateMusicButton() {
     let btn = document.getElementById('musicBtn');
     if (btn) btn.textContent = musicOn ? '⏸️ إيقاف الأغنية' : '🎵 تشغيل الأغنية';
@@ -184,11 +193,13 @@
   }
   window.toggleMusic = function() { if (musicOn) pauseMusic(); else playMusic(); };
 
-  // ===== 5. الثيمات المخصصة =====
+  // ===== 6. الثيمات المخصصة =====
   window.pickCustomTheme = function() {
     let inp = document.createElement('input');
     inp.type = 'color';
     inp.value = '#3b1d63';
+    inp.style.cssText = 'position:fixed;top:-1000px;left:-1000px;';
+    document.body.appendChild(inp);
     inp.onchange = () => {
       let color = inp.value;
       let name = prompt('اسم الثيم (اختياري)') || 'ثيم ' + (customThemes.length + 1);
@@ -196,6 +207,7 @@
       localStorage.setItem('customThemes', JSON.stringify(customThemes));
       renderThemes();
       addControls();
+      inp.remove();
     };
     inp.click();
   };
@@ -253,7 +265,7 @@
       `<button class="themeBtn add" style="background:linear-gradient(135deg,#666,#999)" onclick="window.pickCustomTheme()" title="إضافة ثيم">＋</button>`;
   }
 
-  // ===== 6. أزرار التحكم =====
+  // ===== 7. أزرار التحكم =====
   function addControls() {
     let grid = document.getElementById('themesGrid');
     if (!grid || !grid.parentElement) return;
@@ -286,7 +298,7 @@
   window.toggleSnow = function() { snowOn = !snowOn; localStorage.setItem('snowOn', snowOn?'1':'0'); addSnow(); addControls(); };
   window.toggleLights = function() { lightsOn = !lightsOn; localStorage.setItem('lightsOn', lightsOn?'1':'0'); addLights(); addControls(); };
 
-  // ===== 7. CSS =====
+  // ===== 8. CSS =====
   function addStyles() {
     if (document.getElementById('winterStyles')) return;
     const s = document.createElement('style');
@@ -318,7 +330,7 @@
     document.head.appendChild(s);
   }
 
-  // ===== 8. عند اختيار ثيم =====
+  // ===== 9. عند اختيار ثيم =====
   const origApplyTheme = window.applyTheme;
   window.applyTheme = function(i) {
     bgMode = 'theme';
@@ -329,7 +341,22 @@
     addControls();
   };
 
-  // ===== 9. التشغيل =====
+  // ===== 10. مدة شاشة الدخول 3 ثواني =====
+  function shortenSplash() {
+    // نغير المهلة اللي كانت 5 ثواني إلى 3 ثواني
+    let splash = document.getElementById('splash');
+    if (!splash) return;
+    setTimeout(() => {
+      splash.classList.add('hide');
+      setTimeout(() => {
+        if (splash && splash.parentNode) splash.remove();
+        let app = document.getElementById('app');
+        if (app) app.classList.remove('hidden');
+      }, 800);
+    }, 3000);
+  }
+
+  // ===== 11. التشغيل =====
   function init() {
     addStyles();
     applyBackground();
@@ -339,6 +366,7 @@
     addControls();
     if (musicOn) { musicOn = false; localStorage.setItem('musicOn','0'); }
     updateMusicButton();
+    shortenSplash();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
