@@ -122,18 +122,11 @@ function delQuote() { if (!quotes.length) return; quotes.splice(qi, 1); store('q
 
 // ===== التحميلات =====
 function addToDownloads(url, name, type) {
-  // إذا موجود → لا نضيف
   if (downloads.some(d => d.url === url)) return;
-  downloads.unshift({
-    url: url,
-    name: name,
-    type: type || 'file',
-    date: Date.now()
-  });
+  downloads.unshift({ url, name, type: type || 'file', date: Date.now() });
   localStorage.setItem('downloads', JSON.stringify(downloads));
   drawDownloads();
 }
-
 function drawDownloads() {
   let el = $('downloadsList'); if (!el) return;
   if (!downloads.length) {
@@ -152,14 +145,12 @@ function drawDownloads() {
     </div>
   `).join('');
 }
-
 function removeDownload(i) {
   if (!confirm('حذف من التحميلات؟')) return;
   downloads.splice(i, 1);
   localStorage.setItem('downloads', JSON.stringify(downloads));
   drawDownloads();
 }
-
 function clearDownloads() {
   if (!downloads.length) return;
   if (!confirm('حذف كل التحميلات؟')) return;
@@ -168,13 +159,10 @@ function clearDownloads() {
   drawDownloads();
 }
 
-// ===== التحميل =====
 async function downloadFile(url, filename, mode){
   try {
-    // إضافة للتحميلات
     let type = filename.match(/\.(mp4|webm|mov|m4v)$/i) ? 'video' : filename.match(/\.pdf$/i) ? 'pdf' : 'file';
     addToDownloads(url, filename, type);
-    
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
       const Filesystem = window.Capacitor.Plugins.Filesystem;
       let blob = await (await fetch(url)).blob();
@@ -185,19 +173,15 @@ async function downloadFile(url, filename, mode){
         r.readAsDataURL(blob);
       });
       let dir = mode === 'inside' ? 'DATA' : 'EXTERNAL';
-      await Filesystem.writeFile({
-        path: 'downloads/' + filename,
-        data: base64,
-        directory: dir,
-        recursive: true
-      });
-      alert('✅ تم التحميل: ' + filename + '\nشوفه في قسم التحميلات ⬇️');
+      await Filesystem.writeFile({ path: 'downloads/' + filename, data: base64, directory: dir, recursive: true });
+      alert('✅ تم التحميل: ' + filename);
     } else {
-      let a = document.createElement('a');
-      a.href = url; a.download = filename; a.click();
+      let a = document.createElement('a'); a.href = url; a.download = filename; a.click();
     }
   } catch(e) { alert('❌ فشل: ' + e.message); }
-}// ===== المواد =====
+}
+
+// ===== المواد =====
 function renderSubjects() {
   let num = $('num'), list = $('list');
   if (!num || !list) return;
@@ -282,7 +266,7 @@ async function uploadVids(input){
     if (url) { lecs.push({subj: cur.lectures, title: f.name, data: url}); saveLecs(); alert('✅ انرفع'); }
   }
 }
-function addLecDrive(){ let u = prompt('الصق رابط الفيديو (Drive / GitHub Releases / يوتيوب / أي رابط)'); if (!u) return; lecs.push({subj: cur.lectures, title: prompt('العنوان') || 'محاضرة', data: u.trim()}); saveLecs(); alert('✅ انضافت'); }
+function addLecDrive(){ let u = prompt('الصق رابط الفيديو'); if (!u) return; lecs.push({subj: cur.lectures, title: prompt('العنوان') || 'محاضرة', data: u.trim()}); saveLecs(); alert('✅ انضافت'); }
 
 // ===== الأسئلة =====
 function drawQAs(){
