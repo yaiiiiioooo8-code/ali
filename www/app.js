@@ -28,6 +28,11 @@ var currentPlayingLecture=null;
 var editingLectureId=null;
 var selectedLocalFile=null;
 
+function getSafeFileName(lec){
+  var id=(lec.id||'video').replace(/[^a-zA-Z0-9_-]/g,'_');
+  return 'lec_'+id+'.mp4';
+}
+
 function goTab(name){
   var tabs=['home','lectures','account'];
   for(var i=0;i<tabs.length;i++){
@@ -163,11 +168,17 @@ function renderTeacherLectures(t){
   if(!lecs.length){list.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">لا توجد محاضرات لهذا المدرس بعد.</div>';return;}
   for(var i=0;i<lecs.length;i++){
     var lec=lecs[i];
+    var fileName=getSafeFileName(lec);
+    var isLocal=false;
+    if(window.AndroidDownloader){
+      try{isLocal=AndroidDownloader.isDownloaded(fileName);}catch(e){}
+    }
     var item=document.createElement('div');
     item.className='lecItem';
     var adminBtns='';
     if(isAdmin)adminBtns='<button class="miniBtn" data-act="edit">✏️ تعديل</button><button class="miniBtn red" data-act="del">🗑️ حذف</button>';
-    item.innerHTML='<div style="flex:1;min-width:160px"><b>'+lec.title+'</b><small>دفعة '+lec.batch+'</small></div><div class="lecBtns"><button class="miniBtn gold" data-act="play">▶ تشغيل</button><button class="miniBtn blue" data-act="download">⬇️ تنزيل</button>'+adminBtns+'</div>';
+    var dlText=isLocal?'✅ محمّلة (بدون نت)':'⬇️ تنزيل';
+    item.innerHTML='<div style="flex:1;min-width:160px"><b>'+lec.title+'</b><small>دفعة '+lec.batch+(isLocal?' • ✅ تعمل بدون إنترنت':'')+'</small></div><div class="lecBtns"><button class="miniBtn gold" data-act="play">▶ تشغيل</button><button class="miniBtn blue" data-act="download">'+dlText+'</button>'+adminBtns+'</div>';
     (function(lecture){
       item.querySelector('[data-act="play"]').onclick=function(){playLecture(lecture);};
       item.querySelector('[data-act="download"]').onclick=function(){downloadLecture(lecture);};
@@ -198,40 +209,6 @@ function openAddModal(lecture){
   byId('addModal').classList.add('on');
 }
 
-/* رفع الفيديو إلى GitHub Releases (يدعم حتى 2GB ويتجاوز CORS) */
-async function uploadToGitHubRelease(file, onProgress){
-  if(!githubToken) throw new Error('أدخل GitHub Token أولاً من حسابي ← لوحة المسؤول');
-  const headers = { 'Authorization': 'token ' + githubToken, 'Accept': 'application/vnd.github.v3+json' };
-  const relRes = await fetch('https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/releases', { headers: headers });
-  if(!relRes.ok) throw new Error('تعذر جلب الإصدارات: ' + relRes.status);
-  const releases = await relRes.json();
-  if(!releases.length) throw new Error('ماكو Release منشور. سوِّ Release جديد بالتاغ v1.0.0 من GitHub.');
-  const releaseId = releases[0].id;
-  const fileName = Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const uploadUrl = 'https://uploads.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/releases/' + releaseId + '/assets?name=' + encodeURIComponent(fileName);
-  return new Promise(function(resolve, reject){
-    var xhr = new XMLHttpRequest();
-    xhr.open('POST', uploadUrl, true);
-    xhr.setRequestHeader('Authorization', 'token ' + githubToken);
-    xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
-    xhr.upload.onprogress = function(e){
-      if(e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
-    };
-    xhr.onload = function(){
-      if(xhr.status >= 200 && xhr.status < 300){
-        try{
-          var data = JSON.parse(xhr.responseText);
-          resolve(data.browser_download_url);
-        }catch(err){ reject(new Error('رد غير مفهوم من GitHub')); }
-      }else{
-        reject(new Error('فشل الرفع: ' + xhr.status + ' ' + xhr.responseText));
-      }
-    };
-    xhr.onerror = function(){ reject(new Error('خطأ شبكة أثناء الرفع')); };
-    xhr.send(file);
-  });
-}
-
 function pickLocalVideo(){byId('localVideoInput').click();}
 function onLocalVideoChange(e){
   var f=e.target.files[0];if(!f)return;
@@ -246,36 +223,19 @@ function saveLecture(){
   var batch=byId('lecBatchSelect').value;
   var urlInput=byId('lecUrlInput').value.trim();
   if(!title){alert('اكتب اسم المحاضرة.');return;}
-  var doSave=function(videoUrl){
-    var teacher=findTeacher(teacherId);
-    var lecture={id:editingLectureId||('l'+Date.now()),teacherId:teacherId,teacherName:teacher?teacher.name:'مدرس',subject:teacher?teacher.subject:'',batch:batch,title:title,url:videoUrl,updatedAt:new Date().toISOString()};
-    if(editingLectureId){
-      for(var i=0;i<cloudLectures.length;i++)if(cloudLectures[i].id===editingLectureId){cloudLectures[i]=lecture;break;}
-    }else cloudLectures.push(lecture);
-    return saveCloudLectures().then(function(){
-      byId('addModal').classList.remove('on');
-      selectedLocalFile=null;
-      renderTeachers(byId('searchInput').value);
-      var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);
-      alert('تم النشر لجميع المستخدمين!');
-    }).catch(function(err){alert('فشل النشر: '+err.message);});
-  };
-  if(selectedLocalFile){
-    if(!githubToken){alert('لازم GitHub Token من حسابي ← لوحة المسؤول حتى ينرفع الفيديو.');return;}
-    byId('uploadProgressBox').classList.remove('hide');
-    byId('uploadStatus').textContent='جارٍ الرفع... 0%';
-    uploadToGitHubRelease(selectedLocalFile,function(pct){
-      byId('uploadProgressFill').style.width=pct+'%';
-      byId('uploadStatus').textContent='جارٍ الرفع... '+pct+'%';
-    }).then(function(url){
-      byId('uploadStatus').textContent='تم الرفع. جارٍ النشر...';
-      return doSave(url);
-    }).catch(function(err){
-      byId('uploadStatus').textContent='';
-      alert('فشل الرفع: '+err.message);
-    });
-  }else if(urlInput){doSave(urlInput);}
-  else alert('اختر فيديو أو الصق رابط.');
+  if(!urlInput){alert('الصق رابط الفيديو المباشر (من GitHub Releases أو أي رابط mp4).');return;}
+  var teacher=findTeacher(teacherId);
+  var lecture={id:editingLectureId||('l'+Date.now()),teacherId:teacherId,teacherName:teacher?teacher.name:'مدرس',subject:teacher?teacher.subject:'',batch:batch,title:title,url:urlInput,updatedAt:new Date().toISOString()};
+  if(editingLectureId){
+    for(var i=0;i<cloudLectures.length;i++)if(cloudLectures[i].id===editingLectureId){cloudLectures[i]=lecture;break;}
+  }else cloudLectures.push(lecture);
+  saveCloudLectures().then(function(){
+    byId('addModal').classList.remove('on');
+    selectedLocalFile=null;
+    renderTeachers(byId('searchInput').value);
+    var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);
+    alert('تم النشر لجميع المستخدمين!');
+  }).catch(function(err){alert('فشل النشر: '+err.message);});
 }
 function deleteLecture(lecture){
   if(!isAdmin)return;
@@ -287,16 +247,29 @@ function deleteLecture(lecture){
     alert('تم الحذف.');
   }).catch(function(err){alert('فشل الحذف: '+err.message);});
 }
+
 function playLecture(lec){
   currentPlayingLecture=lec;
   byId('playerTitle').textContent=lec.title;
   var videoEl=byId('videoEl');
-  videoEl.src=lec.url;
+  var fileName=getSafeFileName(lec);
+  var playUrl=lec.url;
+  if(window.AndroidDownloader){
+    try{
+      var localUrl=AndroidDownloader.getLocalVideoUrl(fileName);
+      if(localUrl&&localUrl.length>10){
+        playUrl=localUrl;
+      }
+    }catch(e){}
+  }
+  videoEl.src=playUrl;
   byId('playerOverlay').classList.add('on');
   byId('continueTitle').textContent=lec.title;
   var saved=0;
   try{saved=Number(localStorage.getItem('drAliPos_'+lec.id)||'0');}catch(e){}
-  videoEl.onloadedmetadata=function(){if(saved>5&&saved<videoEl.duration-5)videoEl.currentTime=saved;};
+  videoEl.onloadedmetadata=function(){
+    if(saved>5&&saved<videoEl.duration-5)videoEl.currentTime=saved;
+  };
   videoEl.play().catch(function(){});
   videoEl.ontimeupdate=function(){
     if(currentPlayingLecture&&Math.floor(videoEl.currentTime)%5===0){
@@ -305,10 +278,33 @@ function playLecture(lec){
   };
 }
 function closePlayer(){try{byId('videoEl').pause();}catch(e){}byId('playerOverlay').classList.remove('on');}
+
 function downloadLecture(lec){
-  try{var a=document.createElement('a');a.href=lec.url;a.download=lec.title+'.mp4';a.target='_blank';document.body.appendChild(a);a.click();document.body.removeChild(a);}catch(e){}
+  var fileName=getSafeFileName(lec);
+  if(window.AndroidDownloader){
+    try{
+      if(AndroidDownloader.isDownloaded(fileName)){
+        alert('هذه المحاضرة محمّلة مسبقاً داخل التطبيق وتعمل بدون إنترنت ✅');
+        return;
+      }
+      AndroidDownloader.downloadVideo(lec.url,fileName);
+      alert('بدأ تنزيل المحاضرة داخل التطبيق. انتظر حتى يكتمل التنزيل ثم ستشتغل بدون إنترنت.');
+      setTimeout(function(){
+        var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);
+      },4000);
+      setTimeout(function(){
+        var t=findTeacher(currentTeacherId);if(t)renderTeacherLectures(t);
+      },15000);
+    }catch(e){
+      alert('تعذر بدء التنزيل: '+e.message);
+    }
+    return;
+  }
+  // في المتصفح العادي
+  try{var a=document.createElement('a');a.href=lec.url;a.download=(lec.title||'lecture')+'.mp4';a.target='_blank';document.body.appendChild(a);a.click();document.body.removeChild(a);}catch(e){}
   try{window.open(lec.url,'_system');}catch(e){}
 }
+
 function setSpeed(sp){
   byId('videoEl').playbackRate=sp;
   var all=document.querySelectorAll('.playerControls button');
