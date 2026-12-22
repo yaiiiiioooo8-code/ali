@@ -1,36 +1,27 @@
-// ===== WINTER.JS — ثلج + أضواء كرسمس + صوت مطر + جو شتاء =====
+// ===== WINTER.JS — ثلج + أضواء + أغنية =====
 (function() {
   'use strict';
 
-  // 1. صوت المطر
-  const RAIN_URLS = [
-    'https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3',
-    'https://assets.mixkit.co/active_storage/sfx/2393/2393-preview.mp3',
-    'https://www.soundjay.com/nature/sounds/rain-01.mp3'
-  ];
-  let rainAudio = null, rainStarted = false;
+  // الحالة (محفوظة في localStorage)
+  let snowOn = localStorage.getItem('snowOn') !== '0';
+  let lightsOn = localStorage.getItem('lightsOn') !== '0';
+  let musicOn = localStorage.getItem('musicOn') === '1';
 
-  function tryRain() {
-    if (rainStarted) return;
-    rainStarted = true;
-    let idx = 0;
-    function tryNext() {
-      if (idx >= RAIN_URLS.length) return;
-      let url = RAIN_URLS[idx++];
-      rainAudio = new Audio(url);
-      rainAudio.loop = true;
-      rainAudio.volume = 0.35;
-      rainAudio.play().catch(() => tryNext());
-    }
-    tryNext();
-  }
+  let musicAudio = new Audio('./song.mp3');
+  musicAudio.loop = true;
+  musicAudio.volume = 0.6;
 
-  // 2. تساقط الثلج ❄
+  // ===== 1. الثلج =====
   function addSnow() {
-    const c = document.createElement('div');
-    c.id = 'winterSnow';
-    c.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9997;overflow:hidden;';
-    document.body.appendChild(c);
+    let c = document.getElementById('winterSnow');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'winterSnow';
+      c.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9997;overflow:hidden;';
+      document.body.appendChild(c);
+    }
+    c.innerHTML = '';
+    if (!snowOn) return;
     for (let i = 0; i < 50; i++) {
       let f = document.createElement('div');
       f.textContent = '❄';
@@ -46,65 +37,123 @@
     }
   }
 
-  // 3. أضواء كرسمس متدلية في أعلى الشاشة 🎄✨
+  // ===== 2. أضواء كرسمس =====
   function addLights() {
-    const c = document.createElement('div');
-    c.id = 'xmasLights';
-    c.style.cssText = 'position:fixed;top:0;right:0;left:0;height:70px;pointer-events:none;z-index:9999;overflow:hidden;';
-    document.body.appendChild(c);
-
+    let c = document.getElementById('xmasLights');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'xmasLights';
+      c.style.cssText = 'position:fixed;top:0;right:0;left:0;height:75px;pointer-events:none;z-index:9999;overflow:hidden;';
+      document.body.appendChild(c);
+    }
+    c.innerHTML = '';
+    if (!lightsOn) return;
     const colors = ['#ff3b3b', '#ffd93b', '#3bff6b', '#3bb8ff', '#ff6bff', '#ffffff'];
-    const count = 18;
-
+    const count = 20;
     for (let i = 0; i < count; i++) {
-      let light = document.createElement('div');
       let color = colors[i % colors.length];
       let left = (i / (count - 1)) * 100;
-
-      // السلك المتدلي (شكل منحني)
-      let drop = 20 + Math.sin(i * 1.2) * 12 + Math.random() * 8;
-
-      // الضوء نفسه
+      let drop = 18 + Math.sin(i * 1.2) * 14 + Math.random() * 8;
+      
+      let wire = document.createElement('div');
+      wire.style.cssText = `
+        position:absolute;top:0;left:${left}%;
+        width:2px;height:${drop}px;
+        background:rgba(170,200,255,0.45);
+        transform:translateX(-50%);
+      `;
+      
+      let light = document.createElement('div');
       light.style.cssText = `
-        position:absolute;
-        top:${drop}px;
-        left:${left}%;
-        width:14px;height:14px;
-        border-radius:50%;
+        position:absolute;top:${drop}px;left:${left}%;
+        width:15px;height:15px;border-radius:50%;
         background:${color};
-        box-shadow:
-          0 0 10px ${color},
-          0 0 20px ${color},
-          0 0 30px ${color};
+        box-shadow:0 0 10px ${color},0 0 20px ${color},0 0 35px ${color};
         transform:translateX(-50%);
         animation:xmasBlink ${1.2 + Math.random()*1.5}s ease-in-out ${-Math.random()*2}s infinite alternate;
       `;
-
-      // السلك (خط خفيف فوق الضوء)
-      let wire = document.createElement('div');
-      wire.style.cssText = `
-        position:absolute;
-        top:0;
-        left:${left}%;
-        width:2px;
-        height:${drop}px;
-        background:rgba(170,200,255,0.4);
-        transform:translateX(-50%);
-      `;
-
       c.appendChild(wire);
       c.appendChild(light);
     }
   }
 
-  // 4. CSS
+  // ===== 3. الموسيقى =====
+  function updateMusicButton() {
+    let btn = document.getElementById('musicBtn');
+    if (btn) btn.textContent = musicOn ? '⏸️ إيقاف الأغنية' : '🎵 تشغيل الأغنية';
+  }
+
+  function playMusic() {
+    musicAudio.play().then(() => {
+      musicOn = true;
+      localStorage.setItem('musicOn', '1');
+      updateMusicButton();
+    }).catch(() => {
+      alert('اضغط مرة ثانية لتشغيل الأغنية');
+    });
+  }
+
+  function pauseMusic() {
+    musicAudio.pause();
+    musicOn = false;
+    localStorage.setItem('musicOn', '0');
+    updateMusicButton();
+  }
+
+  window.toggleMusic = function() {
+    if (musicOn) pauseMusic();
+    else playMusic();
+  };
+
+  // ===== 4. أزرار التحكم =====
+  function addControls() {
+    let grid = document.getElementById('themesGrid');
+    if (!grid || !grid.parentElement) return;
+    
+    let box = document.getElementById('winterControls');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'winterControls';
+      box.style.cssText = 'margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;';
+      grid.parentElement.appendChild(box);
+    }
+    
+    box.innerHTML = `
+      <button class="btn small" onclick="window.toggleSnow()" style="flex:1">
+        ${snowOn ? '❄️ إيقاف الثلج' : '❄️ تشغيل الثلج'}
+      </button>
+      <button class="btn small" onclick="window.toggleLights()" style="flex:1">
+        ${lightsOn ? '💡 إيقاف الأضواء' : '💡 تشغيل الأضواء'}
+      </button>
+      <button class="btn small" id="musicBtn" onclick="window.toggleMusic()" style="flex:1;width:100%">
+        ${musicOn ? '⏸️ إيقاف الأغنية' : '🎵 تشغيل الأغنية'}
+      </button>
+    `;
+  }
+
+  window.toggleSnow = function() {
+    snowOn = !snowOn;
+    localStorage.setItem('snowOn', snowOn ? '1' : '0');
+    addSnow();
+    addControls();
+  };
+
+  window.toggleLights = function() {
+    lightsOn = !lightsOn;
+    localStorage.setItem('lightsOn', lightsOn ? '1' : '0');
+    addLights();
+    addControls();
+  };
+
+  // ===== 5. CSS =====
   function addStyles() {
+    if (document.getElementById('winterStyles')) return;
     const s = document.createElement('style');
+    s.id = 'winterStyles';
     s.textContent = `
       @keyframes winterFall {
         0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
-        10% { opacity: 1; }
-        90% { opacity: 1; }
+        10% { opacity: 1; } 90% { opacity: 1; }
         100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
       }
       @keyframes xmasBlink {
@@ -121,24 +170,22 @@
     document.head.appendChild(s);
   }
 
-  // 5. الصوت
-  function initRain() {
-    const start = () => {
-      tryRain();
-      document.removeEventListener('click', start);
-      document.removeEventListener('touchstart', start);
-    };
-    document.addEventListener('click', start);
-    document.addEventListener('touchstart', start);
-    setTimeout(() => { if (!rainStarted) tryRain(); }, 1500);
-  }
-
-  // 6. التشغيل
+  // ===== 6. التشغيل =====
   function init() {
     addStyles();
     addSnow();
     addLights();
-    initRain();
+    addControls();
+    
+    // الأغنية: لا تشتغل تلقائياً (حسب طلبك)
+    // إذا كانت الحالة "مفعلة" سابقاً، لا نشغلها — المستخدم يضغط
+    if (musicOn) {
+      // ما نشغل تلقائياً، بس نخلي الزر يقول "إيقاف"
+      // عشان المستخدم يضغط ويشغل
+      musicOn = false;
+      localStorage.setItem('musicOn', '0');
+    }
+    updateMusicButton();
   }
 
   if (document.readyState === 'loading') {
