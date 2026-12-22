@@ -1,8 +1,12 @@
-// ===== المتغيرات الأساسية =====
+// ===== APP.JS — الذكاء الاصطناعي كروب B =====
+'use strict';
+
+// ===== الثوابت =====
 const REPO = 'yaiiiioooo8-code/ali';
 const DATA_FILE = 'ali-data.json';
 const OWNER_PIN = '229987';
 
+// ===== المتغيرات =====
 let subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
 let lecs = JSON.parse(localStorage.getItem('lectures') || '[]');
 let qas = JSON.parse(localStorage.getItem('qas') || '[]');
@@ -15,16 +19,10 @@ let secSubjects = JSON.parse(localStorage.getItem('secSubjects') || 'null') || {
 let cur = {lectures:'عام', questions:'عام', exams:'عام', taskheet:'عام'};
 let qi = 0;
 
-// ===== أدوات مساعدة =====
+// ===== أدوات =====
 const $ = id => document.getElementById(id);
-function toast(msg){
-  let t = document.createElement('div');
-  t.textContent = msg;
-  t.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 24px;border-radius:16px;z-index:10000;font-weight:bold;';
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2000);
-}
-function store(k, v){
+
+function store(k, v) {
   try {
     localStorage.setItem(k, JSON.stringify(v));
     localStorage.setItem('localUpdated', Date.now());
@@ -35,45 +33,22 @@ function store(k, v){
 }
 
 // ===== شاشة الدخول =====
-function initSplash(){
+function initSplash() {
   const splash = $('splash');
-  const snow = $('splashSnow');
-  const audio = $('rainAudio');
-  
-  // ثلج
-  for (let i = 0; i < 40; i++) {
-    let f = document.createElement('i');
-    f.textContent = '❄';
-    f.style.left = Math.random() * 100 + '%';
-    f.style.animationDuration = (5 + Math.random() * 10) + 's';
-    f.style.animationDelay = (-Math.random() * 10) + 's';
-    f.style.fontSize = (10 + Math.random() * 20) + 'px';
-    snow.appendChild(f);
-  }
-  
-  // صوت المطر (يشتغل عند أول تفاعل)
-  audio.volume = 0.4;
-  const tryPlay = () => {
-    audio.play().catch(() => {});
-  };
-  document.addEventListener('click', tryPlay, {once: true});
-  document.addEventListener('touchstart', tryPlay, {once: true});
-  tryPlay();
-  
-  // بعد 5 ثواني يفتح التطبيق
+  if (!splash) return;
   setTimeout(() => {
     splash.classList.add('hide');
     setTimeout(() => {
-      splash.remove();
-      $('app').classList.remove('hidden');
-      audio.pause();
+      if (splash && splash.parentNode) splash.remove();
+      const app = $('app');
+      if (app) app.classList.remove('hidden');
     }, 800);
-  }, 5000);
+  }, 3000);
 }
 
 // ===== نظام المالك =====
 let ownerClicks = 0;
-document.addEventListener('DOMContentLoaded', () => {
+function initOwner() {
   if (localStorage.getItem('isOwner')) {
     document.body.classList.add('owner');
   }
@@ -102,42 +77,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
   }
-});
-
-// ===== الثيمات =====
-const THEMES = [
-  {bg:'#070b1d', card:'#24103f', card2:'#3b1d63', accent:'#b7f34a', nav:'#1c0b33', txt:'#fff'},
-  {bg:'#0a1428', card:'#12233f', card2:'#1b3358', accent:'#ffd166', nav:'#0d1b33', txt:'#fff'},
-  {bg:'#1d0a18', card:'#38142c', card2:'#55203f', accent:'#ff9ecb', nav:'#2a0f22', txt:'#fff'},
-  {bg:'#06180f', card:'#0d2b1a', card2:'#16402a', accent:'#7CFC9A', nav:'#092114', txt:'#fff'},
-  {bg:'#000000', card:'#161616', card2:'#262626', accent:'#ffffff', nav:'#0d0d0d', txt:'#fff'},
-  {bg:'#ffffff', card:'#f2f2f7', card2:'#e3e3ec', accent:'#7c3aed', nav:'#ffffff', txt:'#14141c'},
-  {bg:'#f6efe2', card:'#efe2cb', card2:'#e0cda6', accent:'#a8741a', nav:'#efe2cb', txt:'#3b2d1a'},
-  {bg:'#0d0d1a', card:'#1a1a33', card2:'#25254a', accent:'#00d4ff', nav:'#0a0a15', txt:'#fff'},
-  {bg:'#1a0a0a', card:'#3d1515', card2:'#5c1f1f', accent:'#ff6b6b', nav:'#2a0808', txt:'#fff'},
-  {bg:'#0a1a0a', card:'#1a3d1a', card2:'#1f5c1f', accent:'#4dff88', nav:'#081a08', txt:'#fff'},
-  {bg:'#1a0a1a', card:'#3d153d', card2:'#5c1f5c', accent:'#ff7bff', nav:'#2a082a', txt:'#fff'},
-  {bg:'#1a1a0a', card:'#3d3d15', card2:'#5c5c1f', accent:'#ffff4d', nav:'#2a2a08', txt:'#fff'}
-];
-function applyTheme(i){
-  let t = THEMES[i];
-  document.documentElement.style.setProperty('--bg', t.bg);
-  document.documentElement.style.setProperty('--card', t.card);
-  document.documentElement.style.setProperty('--card2', t.card2);
-  document.documentElement.style.setProperty('--accent', t.accent);
-  document.documentElement.style.setProperty('--nav', t.nav);
-  document.documentElement.style.setProperty('--txt', t.txt);
-  localStorage.setItem('myTheme', i);
-  let grid = $('themesGrid');
-  if (grid) {
-    grid.innerHTML = THEMES.map((t, j) =>
-      `<button class="${j==i?'on':''}" style="background:linear-gradient(135deg,${t.card2} 50%,${t.accent} 50%)" onclick="applyTheme(${j})"></button>`
-    ).join('');
-  }
 }
 
 // ===== الصفحات =====
-function showPage(id, el){
+function showPage(id, el) {
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id));
   document.querySelectorAll('nav div').forEach(d => d.classList.remove('on'));
   if (el) el.classList.add('on');
@@ -146,7 +89,7 @@ function showPage(id, el){
 }
 
 // ===== العداد =====
-function tick(){
+function tick() {
   let n = new Date();
   if ($('clock')) $('clock').textContent = n.toLocaleTimeString('en-GB');
   if ($('dateLine')) $('dateLine').textContent = n.toLocaleDateString('ar-IQ', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
@@ -155,13 +98,13 @@ function tick(){
 // ===== المذاكرة =====
 let studySec = +(localStorage.getItem('studySec') || 0);
 let studyRun = null;
-function drawStudy(){
+function drawStudy() {
   let h = String(Math.floor(studySec/3600)).padStart(2,'0');
   let m = String(Math.floor(studySec%3600/60)).padStart(2,'0');
   let x = String(studySec%60).padStart(2,'0');
   if ($('studyT')) $('studyT').textContent = h + ':' + m + ':' + x;
 }
-function studyToggle(){
+function studyToggle() {
   if (studyRun) {
     clearInterval(studyRun);
     studyRun = null;
@@ -175,7 +118,7 @@ function studyToggle(){
     $('studyBtn').textContent = '⏸️ إيقاف';
   }
 }
-function studyReset(){
+function studyReset() {
   studySec = 0;
   localStorage.setItem('studySec', 0);
   drawStudy();
@@ -184,7 +127,7 @@ function studyReset(){
 // ===== الاقتباسات =====
 const DEFQ = ['العلم في الصغر كالنقش على الحجر','من جدّ وجد، ومن زرع حصد','الوقت كالسيف إن لم تقطعه قطعك','اطلبوا العلم من المهد إلى اللحد'];
 quotes = quotes.filter(x => !DEFQ.includes(x.q));
-function drawQuote(){
+function drawQuote() {
   if (!quotes.length) {
     if ($('quoteTxt')) $('quoteTxt').textContent = 'بعد ما ضفت اقتباسات';
     if ($('quoteBy')) $('quoteBy').textContent = '';
@@ -194,12 +137,12 @@ function drawQuote(){
   if ($('quoteTxt')) $('quoteTxt').textContent = '«' + quotes[qi].q + '»';
   if ($('quoteBy')) $('quoteBy').textContent = quotes[qi].a ? '— ' + quotes[qi].a : '';
 }
-function nextQuote(){
+function nextQuote() {
   if (!quotes.length) return;
   qi = (qi + 1) % quotes.length;
   drawQuote();
 }
-function addQuote(){
+function addQuote() {
   let q = prompt('اكتب الاقتباس');
   if (!q) return;
   let a = prompt('من قائله؟ (اختياري)') || '';
@@ -208,27 +151,15 @@ function addQuote(){
   store('quotes', quotes);
   drawQuote();
 }
-function delQuote(){
+function delQuote() {
   if (!quotes.length) return;
   quotes.splice(qi, 1);
   store('quotes', quotes);
   drawQuote();
-}// ===== الصفحات الرئيسية =====
-function renderAll(){
-  renderSubjects();
-  drawLecs();
-  drawQAs();
-  drawQs();
-  drawExams();
-  drawImgs();
-  drawFinal();
-  drawFolders();
-  drawQuote();
-  drawStudy();
 }
 
 // ===== المواد =====
-function renderSubjects(){
+function renderSubjects() {
   let num = $('num');
   let list = $('list');
   if (!num || !list) return;
@@ -286,16 +217,10 @@ function addPdf(i, input){
   let files = [...input.files];
   input.value = '';
   files.forEach(f => {
-    if (f.size > 5000000) {
-      alert('الملف كبير، استخدم Google Drive');
-      return;
-    }
+    if (f.size > 5000000) { alert('الملف كبير'); return; }
     let r = new FileReader();
     r.onload = e => {
-      (subjects[i].pdfs = subjects[i].pdfs || []).push({
-        name: f.name,
-        data: e.target.result
-      });
+      (subjects[i].pdfs = subjects[i].pdfs || []).push({name: f.name, data: e.target.result});
       saveS();
     };
     r.readAsDataURL(f);
@@ -319,7 +244,7 @@ function drawLecs(){
   let el = $('lecList');
   if (!el) return;
   let filtered = lecs.filter(l => (l.subj || 'عام') === cur.lectures);
-  el.innerHTML = filtered.map((l, idx) => {
+  el.innerHTML = filtered.map(l => {
     let i = lecs.indexOf(l);
     return `
       <div class="card">
@@ -354,10 +279,7 @@ function uploadVids(input){
   let files = [...input.files];
   input.value = '';
   files.forEach(f => {
-    if (f.size > 6000000) {
-      alert('الفيديو كبير، استخدم Google Drive');
-      return;
-    }
+    if (f.size > 6000000) { alert('الفيديو كبير'); return; }
     let r = new FileReader();
     r.onload = e => {
       lecs.push({subj: cur.lectures, title: f.name, data: e.target.result});
@@ -411,7 +333,6 @@ function drawQs(){
   if (!el) return;
   let filtered = qs.filter(q => (q.subj || 'عام') === cur.questions);
   el.innerHTML = filtered.map(q => {
-    let i = qs.indexOf(q);
     if (q.type && q.type.startsWith('image')) {
       return `<figure style="margin:12px 0"><img src="${q.data}" style="width:100%;border-radius:14px" onclick="viewerImg.src=this.src;viewerDl.href=this.src;viewer.style.display='flex'"><button class="dl" onclick="downloadFile('${q.data}','${q.name}','device')">📱 الجهاز</button></figure>`;
     }
@@ -460,7 +381,7 @@ function drawImgs(){
   let el = $('gallery');
   if (!el) return;
   let filtered = imgs.filter(x => String((x.subj || 'عام')).trim() === String(cur.taskheet).trim());
-  el.innerHTML = filtered.map((x, idx) => {
+  el.innerHTML = filtered.map(x => {
     let i = imgs.indexOf(x);
     let src = typeof x === 'string' ? x : x.src;
     return `
@@ -545,12 +466,7 @@ async function downloadFile(url, filename, mode){
   try {
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
       const {Filesystem, Directory} = window.Capacitor.Plugins;
-      let blob;
-      if (url.startsWith('data:')) {
-        blob = await (await fetch(url)).blob();
-      } else {
-        blob = await (await fetch(url)).blob();
-      }
+      let blob = await (await fetch(url)).blob();
       let base64 = await new Promise((res, rej) => {
         let r = new FileReader();
         r.onload = () => res(r.result.split(',')[1]);
@@ -566,7 +482,6 @@ async function downloadFile(url, filename, mode){
       });
       alert('✅ تم التحميل: ' + filename);
     } else {
-      // متصفح عادي
       let a = document.createElement('a');
       a.href = url;
       a.download = filename;
@@ -610,10 +525,7 @@ function pushData(){
         headers,
         body: JSON.stringify({message: 'تحديث البيانات', content, sha})
       });
-      console.log('✅ تم الرفع لـ GitHub');
-    } catch(e) {
-      console.error('فشل الرفع:', e);
-    }
+    } catch(e) {}
   }, 1000);
 }
 async function pullData(){
@@ -637,15 +549,27 @@ async function pullData(){
     localStorage.setItem('finalSubs', JSON.stringify(finalSubs));
     localStorage.setItem('quotes', JSON.stringify(quotes));
     renderAll();
-  } catch(e) {
-    console.log('لا يوجد اتصال');
-  }
+  } catch(e) {}
 }
 
 // ===== التشغيل =====
+function renderAll(){
+  renderSubjects();
+  drawLecs();
+  drawQAs();
+  drawQs();
+  drawExams();
+  drawImgs();
+  drawFinal();
+  drawFolders();
+  drawQuote();
+  drawStudy();
+}
+
+// مهم: app.js لا يطبق الثيمات — winter.js يتولاها
 document.addEventListener('DOMContentLoaded', () => {
   initSplash();
-  applyTheme(+localStorage.getItem('myTheme') || 0);
+  initOwner();
   tick();
   setInterval(tick, 1000);
   drawStudy();
@@ -653,5 +577,8 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(nextQuote, 30000);
   pullData();
   renderAll();
+  setTimeout(() => {
+    if (window.restoreWinterState) window.restoreWinterState();
+  }, 500);
   setTimeout(() => pushData(), 3000);
 });
