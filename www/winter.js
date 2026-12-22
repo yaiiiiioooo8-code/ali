@@ -1,4 +1,4 @@
-// ===== WINTER.JS — خلفية على body مباشرة =====
+// ===== WINTER.JS — خلفية قوية + ثيمات + ثلج + أضواء =====
 (function() {
   'use strict';
 
@@ -13,44 +13,64 @@
   musicAudio.loop = true;
   musicAudio.volume = 0.55;
 
-  // ===== 1. الخلفية (مباشرة على body) =====
+  // ===== 1. الخلفية (بأقوى طريقة ممكنة) =====
   function applyBackground() {
-    // إزالة أي طبقات قديمة
-    let oldBg = document.getElementById('bgLayer');
-    if (oldBg) oldBg.remove();
-    let oldOverlay = document.getElementById('bgOverlay');
-    if (oldOverlay) oldOverlay.remove();
-
-    // ضبط الخلفية مباشرة على body
-    if (bgMode === 'theme') {
-      document.body.style.backgroundImage = 'none';
-      document.body.style.background = 'var(--bg, #070b1d)';
-      document.body.style.backgroundAttachment = 'fixed';
-      document.body.style.backgroundSize = 'cover';
-    } else if (bgMode === 'custom' && customBg) {
-      document.body.style.background = `url('${customBg}') center/cover no-repeat fixed`;
-    } else {
-      document.body.style.background = `url('./bg.jpg') center/cover no-repeat fixed`;
+    // نضيف style منفصل بقوة !important
+    let st = document.getElementById('bgStrongStyle');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'bgStrongStyle';
+      document.head.appendChild(st);
     }
+
+    if (bgMode === 'theme') {
+      let bgColor = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#070b1d';
+      st.textContent = `
+        html, body {
+          background: ${bgColor} !important;
+        }
+      `;
+      return;
+    }
+
+    if (bgMode === 'custom' && customBg) {
+      st.textContent = `
+        html, body {
+          background: url('${customBg}') center/cover no-repeat fixed !important;
+        }
+      `;
+      return;
+    }
+
+    // default
+    st.textContent = `
+      html, body {
+        background: url('./bg.jpg') center/cover no-repeat fixed !important;
+      }
+    `;
   }
 
   // ===== 2. رفع المحتوى =====
   function liftContent() {
-    let app = document.getElementById('app');
-    if (app) {
-      app.style.position = 'relative';
-      app.style.zIndex = '10';
-      app.style.background = 'transparent';
-    }
-    document.querySelectorAll('.page').forEach(p => {
-      p.style.position = 'relative';
-      p.style.zIndex = '10';
-      p.style.background = 'transparent';
-    });
-    let nav = document.querySelector('nav');
-    if (nav) nav.style.zIndex = '100';
-    let splash = document.getElementById('splash');
-    if (splash) splash.style.zIndex = '10000';
+    let st = document.getElementById('liftStyle');
+    if (st) return;
+    st = document.createElement('style');
+    st.id = 'liftStyle';
+    st.textContent = `
+      #app, .page {
+        position: relative !important;
+        z-index: 10 !important;
+        background: transparent !important;
+      }
+      nav { z-index: 100 !important; }
+      .card {
+        background: rgba(36,16,63,0.75) !important;
+        backdrop-filter: blur(8px) !important;
+        position: relative !important;
+        z-index: 11 !important;
+      }
+    `;
+    document.head.appendChild(st);
   }
 
   // ===== 3. تغيير الخلفية =====
@@ -310,16 +330,7 @@
         50% { opacity: 0.35; transform: translateX(-50%) scale(1); }
         100% { opacity: 0.55; transform: translateX(-50%) scale(1.15); }
       }
-      body {
-        background-attachment: fixed !important;
-        background-size: cover !important;
-        background-position: center !important;
-        background-repeat: no-repeat !important;
-        padding-top: 90px !important;
-      }
-      #app, .page { position: relative; z-index: 10; background: transparent !important; }
-      nav { z-index: 100 !important; }
-      .card { background: rgba(36,16,63,.75) !important; backdrop-filter: blur(8px); position: relative; z-index: 11; }
+      body { padding-top: 90px !important; }
       .themeBtn { width:48px; height:48px; border-radius:50%; border:3px solid transparent; cursor:pointer; transition:transform .2s; font-weight:800; color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center; }
       .themeBtn:active { transform: scale(.9); }
       .themeBtn.custom { border-color: rgba(255,255,255,.3); }
@@ -366,7 +377,6 @@
     if (musicOn) { musicOn = false; localStorage.setItem('musicOn','0'); }
     updateMusicButton();
     shortenSplash();
-    setTimeout(liftContent, 500);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
