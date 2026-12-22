@@ -32,8 +32,7 @@ function store(k, v) {
 // ===== كشف نوع الرابط =====
 function isDrive(url){ return url && url.includes('drive.google.com'); }
 function isYoutube(url){ return url && (url.includes('youtube.com') || url.includes('youtu.be')); }
-function isVideo(url){ return url && (url.match(/\.(mp4|webm|ogg|mov|m4v)(\?|$)/i) || url.includes('releases/download') || url.includes('raw.githubusercontent.com')); }
-function isPdf(url){ return url && url.match(/\.pdf(\?|$)/i); }
+function isVideo(url){ return url && (url.match(/\.(mp4|webm|ogg|mov|m4v)(\?|$)/i) || url.includes('releases/download')); }
 function driveId(url){ let m = String(url).match(/[?&]id=([\w-]+)/) || String(url).match(/\/d\/([\w-]+)/); return m ? m[1] : null; }
 function driveView(url){ let id = driveId(url); return id ? 'https://drive.google.com/uc?export=download&id=' + id : url; }
 function driveEmbed(url){ let id = driveId(url); return id ? 'https://drive.google.com/file/d/' + id + '/preview' : url; }
@@ -82,7 +81,6 @@ function initOwner() {
   }
 }
 
-// ===== الصفحات =====
 function showPage(id, el) {
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id));
   document.querySelectorAll('nav div').forEach(d => d.classList.remove('on'));
@@ -91,14 +89,12 @@ function showPage(id, el) {
   drawFolders();
 }
 
-// ===== العداد =====
 function tick() {
   let n = new Date();
   if ($('clock')) $('clock').textContent = n.toLocaleTimeString('en-GB');
   if ($('dateLine')) $('dateLine').textContent = n.toLocaleDateString('ar-IQ', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 }
 
-// ===== المذاكرة =====
 let studySec = +(localStorage.getItem('studySec') || 0);
 let studyRun = null;
 function drawStudy() {
@@ -130,7 +126,7 @@ function nextQuote() { if (!quotes.length) return; qi = (qi + 1) % quotes.length
 function addQuote() { let q = prompt('اكتب الاقتباس'); if (!q) return; let a = prompt('من قائله؟ (اختياري)') || ''; quotes.push({q, a}); qi = quotes.length - 1; store('quotes', quotes); drawQuote(); }
 function delQuote() { if (!quotes.length) return; quotes.splice(qi, 1); store('quotes', quotes); drawQuote(); }
 
-// ===== المواد PDF =====
+// ===== المواد =====
 function renderSubjects() {
   let num = $('num'), list = $('list');
   if (!num || !list) return;
@@ -247,7 +243,7 @@ async function uploadVids(input){
   }
 }
 function addLecDrive(){
-  let u = prompt('الصق رابط الفيديو (Google Drive / GitHub Releases / GitHub Raw / يوتيوب / أي رابط)'); if (!u) return;
+  let u = prompt('الصق رابط الفيديو (Google Drive / GitHub Releases / أي رابط)'); if (!u) return;
   lecs.push({
     subj: cur.lectures,
     title: prompt('العنوان') || 'محاضرة',
@@ -435,11 +431,12 @@ async function uploadToGithub(file, prefix) {
   });
 }
 
-// ===== التحميل =====
+// ===== التحميل (بدون Directory.Data) =====
 async function downloadFile(url, filename, mode){
   try {
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-      const {Filesystem, Directory} = window.Capacitor.Plugins;
+      const Filesystem = window.Capacitor.Plugins.Filesystem;
+      
       let blob = await (await fetch(url)).blob();
       let base64 = await new Promise((res, rej) => {
         let r = new FileReader();
@@ -447,14 +444,27 @@ async function downloadFile(url, filename, mode){
         r.onerror = rej;
         r.readAsDataURL(blob);
       });
-      let dir = mode === 'inside' ? Directory.Data : Directory.Documents;
-      await Filesystem.writeFile({ path: 'downloads/' + filename, data: base64, directory: dir, recursive: true });
+      
+      // نستخدم النص المباشر بدل Directory
+      let dir = mode === 'inside' ? 'DATA' : 'EXTERNAL';
+      
+      await Filesystem.writeFile({
+        path: 'downloads/' + filename,
+        data: base64,
+        directory: dir,
+        recursive: true
+      });
+      
       alert('✅ تم التحميل: ' + filename);
     } else {
       let a = document.createElement('a');
-      a.href = url; a.download = filename; a.click();
+      a.href = url;
+      a.download = filename;
+      a.click();
     }
-  } catch(e) { alert('❌ فشل: ' + e.message); }
+  } catch(e) {
+    alert('❌ فشل: ' + e.message);
+  }
 }
 
 // ===== GitHub Sync =====
