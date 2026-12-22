@@ -1,4 +1,4 @@
-// ===== WINTER.JS — خلفية + ثيمات + ثلج + أضواء =====
+// ===== WINTER.JS — خلفية على body مباشرة =====
 (function() {
   'use strict';
 
@@ -13,45 +13,28 @@
   musicAudio.loop = true;
   musicAudio.volume = 0.55;
 
-  // ===== 1. الخلفية =====
+  // ===== 1. الخلفية (مباشرة على body) =====
   function applyBackground() {
-    let bgLayer = document.getElementById('bgLayer');
-    if (!bgLayer) {
-      bgLayer = document.createElement('div');
-      bgLayer.id = 'bgLayer';
-      bgLayer.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none;';
-      document.body.prepend(bgLayer);
-    }
-    let overlay = document.getElementById('bgOverlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.id = 'bgOverlay';
-      overlay.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:1;background:rgba(5,10,25,0.55);pointer-events:none;';
-      document.body.prepend(overlay);
-    }
+    // إزالة أي طبقات قديمة
+    let oldBg = document.getElementById('bgLayer');
+    if (oldBg) oldBg.remove();
+    let oldOverlay = document.getElementById('bgOverlay');
+    if (oldOverlay) oldOverlay.remove();
 
-    // نضمن إن الـ body شفاف
-    document.documentElement.style.background = '#050a19';
-    document.body.style.background = 'transparent';
-
+    // ضبط الخلفية مباشرة على body
     if (bgMode === 'theme') {
-      bgLayer.style.backgroundImage = 'none';
-      bgLayer.style.background = 'var(--bg, #070b1d)';
-      overlay.style.background = 'transparent';
-      return;
+      document.body.style.backgroundImage = 'none';
+      document.body.style.background = 'var(--bg, #070b1d)';
+      document.body.style.backgroundAttachment = 'fixed';
+      document.body.style.backgroundSize = 'cover';
+    } else if (bgMode === 'custom' && customBg) {
+      document.body.style.background = `url('${customBg}') center/cover no-repeat fixed`;
+    } else {
+      document.body.style.background = `url('./bg.jpg') center/cover no-repeat fixed`;
     }
-    if (bgMode === 'custom' && customBg) {
-      bgLayer.style.backgroundImage = `url('${customBg}')`;
-      bgLayer.style.background = '';
-      overlay.style.background = 'rgba(5,10,25,0.55)';
-      return;
-    }
-    bgLayer.style.backgroundImage = `url('./bg.jpg')`;
-    bgLayer.style.background = '';
-    overlay.style.background = 'rgba(5,10,25,0.55)';
   }
 
-  // ===== 2. رفع المحتوى فوق الخلفية =====
+  // ===== 2. رفع المحتوى =====
   function liftContent() {
     let app = document.getElementById('app');
     if (app) {
@@ -87,7 +70,7 @@
         try {
           localStorage.setItem('customBg', customBg);
         } catch(err) {
-          alert('الصورة كبيرة، اختر صورة أصغر');
+          alert('الصورة كبيرة');
           inp.remove();
           return;
         }
@@ -99,7 +82,7 @@
         inp.remove();
         alert('✅ تم تغيير الخلفية');
       };
-      r.onerror = () => { alert('فشل قراءة الصورة'); inp.remove(); };
+      r.onerror = () => { alert('فشل'); inp.remove(); };
       r.readAsDataURL(f);
     };
     inp.click();
@@ -195,7 +178,7 @@
   }
   function playMusic() {
     musicAudio.play().then(() => { musicOn = true; localStorage.setItem('musicOn','1'); updateMusicButton(); })
-      .catch(() => alert('اضغط مرة ثانية لتشغيل الأغنية'));
+      .catch(() => alert('اضغط مرة ثانية'));
   }
   function pauseMusic() {
     musicAudio.pause(); musicOn = false; localStorage.setItem('musicOn','0'); updateMusicButton();
@@ -211,7 +194,7 @@
     document.body.appendChild(inp);
     inp.onchange = () => {
       let color = inp.value;
-      let name = prompt('اسم الثيم (اختياري)') || 'ثيم ' + (customThemes.length + 1);
+      let name = prompt('اسم الثيم') || 'ثيم ' + (customThemes.length + 1);
       customThemes.push({name, color});
       localStorage.setItem('customThemes', JSON.stringify(customThemes));
       renderThemes();
@@ -239,7 +222,7 @@
   };
 
   window.deleteCustomTheme = function(idx) {
-    if (!confirm('حذف هذا الثيم؟')) return;
+    if (!confirm('حذف؟')) return;
     customThemes.splice(idx, 1);
     localStorage.setItem('customThemes', JSON.stringify(customThemes));
     renderThemes();
@@ -327,8 +310,13 @@
         50% { opacity: 0.35; transform: translateX(-50%) scale(1); }
         100% { opacity: 0.55; transform: translateX(-50%) scale(1.15); }
       }
-      html, body { background: transparent !important; }
-      body { background-color: #050a19 !important; padding-top: 90px !important; position: relative; }
+      body {
+        background-attachment: fixed !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        padding-top: 90px !important;
+      }
       #app, .page { position: relative; z-index: 10; background: transparent !important; }
       nav { z-index: 100 !important; }
       .card { background: rgba(36,16,63,.75) !important; backdrop-filter: blur(8px); position: relative; z-index: 11; }
@@ -352,7 +340,7 @@
     addControls();
   };
 
-  // ===== 11. مدة شاشة الدخول 3 ثواني =====
+  // ===== 11. مدة الدخول 3 ثواني =====
   function shortenSplash() {
     let splash = document.getElementById('splash');
     if (!splash) return;
