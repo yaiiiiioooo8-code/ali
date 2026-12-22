@@ -198,62 +198,44 @@ function openAddModal(lecture){
   byId('addModal').classList.add('on');
 }
 
-/* رفع الفيديو بعدة خوادم لتجاوز CORS في أندرويد */
-function uploadToCatbox(file,onProgress){
-  return new Promise(function(resolve,reject){
-    var servers = [
-      {
-        name:'litterbox',
-        url:'https://litterbox.catbox.moe/resources/internals/api.php',
-        build:function(fd){
-          fd.append('reqtype','fileupload');
-          fd.append('time','72h');
-          fd.append('fileToUpload',file);
-        }
-      },
-      {
-        name:'0x0.st',
-        url:'https://0x0.st',
-        build:function(fd){
-          fd.append('file',file);
-        }
+/* رفع الفيديو إلى GitHub Releases (يدعم حتى 2GB ويتجاوز CORS) */
+async function uploadToGitHubRelease(file, onProgress){
+  if(!githubToken) throw new Error('أدخل GitHub Token أولاً من حسابي ← لوحة المسؤول');
+  const headers = { 'Authorization': 'token ' + githubToken, 'Accept': 'application/vnd.github.v3+json' };
+  const relRes = await fetch('https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/releases', { headers: headers });
+  if(!relRes.ok) throw new Error('تعذر جلب الإصدارات: ' + relRes.status);
+  const releases = await relRes.json();
+  if(!releases.length) throw new Error('ماكو Release منشور. سوِّ Release جديد بالتاغ v1.0.0 من GitHub.');
+  const releaseId = releases[0].id;
+  const fileName = Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const uploadUrl = 'https://uploads.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/releases/' + releaseId + '/assets?name=' + encodeURIComponent(fileName);
+  return new Promise(function(resolve, reject){
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', uploadUrl, true);
+    xhr.setRequestHeader('Authorization', 'token ' + githubToken);
+    xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+    xhr.upload.onprogress = function(e){
+      if(e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = function(){
+      if(xhr.status >= 200 && xhr.status < 300){
+        try{
+          var data = JSON.parse(xhr.responseText);
+          resolve(data.browser_download_url);
+        }catch(err){ reject(new Error('رد غير مفهوم من GitHub')); }
+      }else{
+        reject(new Error('فشل الرفع: ' + xhr.status + ' ' + xhr.responseText));
       }
-    ];
-    var idx = 0;
-    function tryNext(lastErr){
-      if(idx >= servers.length){
-        reject(lastErr || new Error('فشلت جميع خوادم الرفع'));
-        return;
-      }
-      var srv = servers[idx++];
-      var fd = new FormData();
-      srv.build(fd);
-      var xhr = new XMLHttpRequest();
-      xhr.open('POST', srv.url, true);
-      xhr.upload.onprogress = function(e){
-        if(e.lengthComputable && onProgress) onProgress(Math.round((e.loaded/e.total)*100));
-      };
-      xhr.onload = function(){
-        var txt = (xhr.responseText || '').trim();
-        if(xhr.status >= 200 && xhr.status < 300 && txt.indexOf('http') === 0){
-          resolve(txt);
-        } else {
-          tryNext(new Error(srv.name + ' فشل: ' + txt));
-        }
-      };
-      xhr.onerror = function(){
-        tryNext(new Error(srv.name + ' خطأ شبكة'));
-      };
-      xhr.send(fd);
-    }
-    tryNext(null);
+    };
+    xhr.onerror = function(){ reject(new Error('خطأ شبكة أثناء الرفع')); };
+    xhr.send(file);
   });
 }
 
 function pickLocalVideo(){byId('localVideoInput').click();}
 function onLocalVideoChange(e){
   var f=e.target.files[0];if(!f)return;
-  if(f.size>1024*1024*1024){alert('الحد 1GB.');selectedLocalFile=null;return;}
+  if(f.size>2*1024*1024*1024){alert('الحد 2GB.');selectedLocalFile=null;return;}
   selectedLocalFile=f;
   byId('uploadStatus').textContent='تم اختيار: '+f.name+' ('+Math.round(f.size/1024/1024)+'MB)';
 }
@@ -279,13 +261,19 @@ function saveLecture(){
     }).catch(function(err){alert('فشل النشر: '+err.message);});
   };
   if(selectedLocalFile){
+    if(!githubToken){alert('لازم GitHub Token من حسابي ← لوحة المسؤول حتى ينرفع الفيديو.');return;}
     byId('uploadProgressBox').classList.remove('hide');
     byId('uploadStatus').textContent='جارٍ الرفع... 0%';
-    uploadToCatbox(selectedLocalFile,function(pct){
+    uploadToGitHubRelease(selectedLocalFile,function(pct){
       byId('uploadProgressFill').style.width=pct+'%';
       byId('uploadStatus').textContent='جارٍ الرفع... '+pct+'%';
-    }).then(function(url){byId('uploadStatus').textContent='جارٍ النشر...';return doSave(url);})
-    .catch(function(err){byId('uploadStatus').textContent='';alert('فشل الرفع: '+err.message);});
+    }).then(function(url){
+      byId('uploadStatus').textContent='تم الرفع. جارٍ النشر...';
+      return doSave(url);
+    }).catch(function(err){
+      byId('uploadStatus').textContent='';
+      alert('فشل الرفع: '+err.message);
+    });
   }else if(urlInput){doSave(urlInput);}
   else alert('اختر فيديو أو الصق رابط.');
 }
