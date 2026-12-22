@@ -13,26 +13,27 @@
   musicAudio.loop = true;
   musicAudio.volume = 0.55;
 
-  // ===== 1. الخلفية =====
+  // ===== 1. الخلفية (الحل الجديد) =====
   function applyBackground() {
+    // إزالة أي خلفية قديمة
+    document.documentElement.style.backgroundImage = 'none';
+    document.body.style.backgroundImage = 'none';
+    document.body.style.backgroundColor = 'transparent';
+
     let bgLayer = document.getElementById('bgLayer');
     if (!bgLayer) {
       bgLayer = document.createElement('div');
       bgLayer.id = 'bgLayer';
-      bgLayer.style.cssText = 'position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center;transition:opacity .6s ease;';
+      bgLayer.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none;';
       document.body.prepend(bgLayer);
     }
     let overlay = document.getElementById('bgOverlay');
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.id = 'bgOverlay';
-      overlay.style.cssText = 'position:fixed;inset:0;z-index:-1;background:rgba(5,10,25,0.55);pointer-events:none;';
+      overlay.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:1;background:rgba(5,10,25,0.55);pointer-events:none;';
       document.body.prepend(overlay);
     }
-
-    // إزالة أي خلفية قديمة من body
-    document.body.style.backgroundImage = 'none';
-    document.body.style.backgroundColor = '#050a19';
 
     if (bgMode === 'theme') {
       bgLayer.style.backgroundImage = 'none';
@@ -51,7 +52,29 @@
     overlay.style.background = 'rgba(5,10,25,0.55)';
   }
 
-  // ===== 2. تغيير الخلفية من الجهاز =====
+  // ===== 2. رفع كل العناصر فوق الخلفية =====
+  function liftContent() {
+    // nav
+    let nav = document.querySelector('nav');
+    if (nav) nav.style.zIndex = '100';
+    // pages
+    document.querySelectorAll('.page').forEach(p => {
+      p.style.position = 'relative';
+      p.style.zIndex = '10';
+    });
+    // app
+    let app = document.getElementById('app');
+    if (app) {
+      app.style.position = 'relative';
+      app.style.zIndex = '10';
+      app.style.background = 'transparent';
+    }
+    // splash
+    let splash = document.getElementById('splash');
+    if (splash) splash.style.zIndex = '10000';
+  }
+
+  // ===== 3. تغيير الخلفية من الجهاز =====
   window.pickCustomBg = function() {
     let inp = document.createElement('input');
     inp.type = 'file';
@@ -65,7 +88,13 @@
       let r = new FileReader();
       r.onload = e => {
         customBg = e.target.result;
-        localStorage.setItem('customBg', customBg);
+        try {
+          localStorage.setItem('customBg', customBg);
+        } catch(err) {
+          alert('الصورة كبيرة، اختر صورة أصغر');
+          inp.remove();
+          return;
+        }
         bgMode = 'custom';
         localStorage.setItem('bgMode', 'custom');
         applyBackground();
@@ -88,7 +117,7 @@
     addControls();
   };
 
-  // ===== 3. الثلج الواقعي =====
+  // ===== 4. الثلج الواقعي =====
   function addSnow() {
     let c = document.getElementById('winterSnow');
     if (!c) {
@@ -129,7 +158,7 @@
     }
   }
 
-  // ===== 4. الأضواء =====
+  // ===== 5. الأضواء =====
   function addLights() {
     let c = document.getElementById('xmasLights');
     if (!c) {
@@ -179,7 +208,7 @@
     }
   }
 
-  // ===== 5. الموسيقى =====
+  // ===== 6. الموسيقى =====
   function updateMusicButton() {
     let btn = document.getElementById('musicBtn');
     if (btn) btn.textContent = musicOn ? '⏸️ إيقاف الأغنية' : '🎵 تشغيل الأغنية';
@@ -193,7 +222,7 @@
   }
   window.toggleMusic = function() { if (musicOn) pauseMusic(); else playMusic(); };
 
-  // ===== 6. الثيمات المخصصة =====
+  // ===== 7. الثيمات المخصصة =====
   window.pickCustomTheme = function() {
     let inp = document.createElement('input');
     inp.type = 'color';
@@ -265,7 +294,7 @@
       `<button class="themeBtn add" style="background:linear-gradient(135deg,#666,#999)" onclick="window.pickCustomTheme()" title="إضافة ثيم">＋</button>`;
   }
 
-  // ===== 7. أزرار التحكم =====
+  // ===== 8. أزرار التحكم =====
   function addControls() {
     let grid = document.getElementById('themesGrid');
     if (!grid || !grid.parentElement) return;
@@ -298,7 +327,7 @@
   window.toggleSnow = function() { snowOn = !snowOn; localStorage.setItem('snowOn', snowOn?'1':'0'); addSnow(); addControls(); };
   window.toggleLights = function() { lightsOn = !lightsOn; localStorage.setItem('lightsOn', lightsOn?'1':'0'); addLights(); addControls(); };
 
-  // ===== 8. CSS =====
+  // ===== 9. CSS =====
   function addStyles() {
     if (document.getElementById('winterStyles')) return;
     const s = document.createElement('style');
@@ -320,8 +349,11 @@
         50% { opacity: 0.35; transform: translateX(-50%) scale(1); }
         100% { opacity: 0.55; transform: translateX(-50%) scale(1.15); }
       }
-      body { background-color: #050a19 !important; padding-top: 90px !important; }
-      .card { background: rgba(36,16,63,.75) !important; backdrop-filter: blur(8px); }
+      html, body { background: transparent !important; }
+      body { background-color: #050a19 !important; padding-top: 90px !important; position: relative; }
+      #app, .page { position: relative; z-index: 10; background: transparent !important; }
+      nav { z-index: 100 !important; }
+      .card { background: rgba(36,16,63,.75) !important; backdrop-filter: blur(8px); position: relative; z-index: 11; }
       .themeBtn { width:48px; height:48px; border-radius:50%; border:3px solid transparent; cursor:pointer; transition:transform .2s; font-weight:800; color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center; }
       .themeBtn:active { transform: scale(.9); }
       .themeBtn.custom { border-color: rgba(255,255,255,.3); }
@@ -330,7 +362,7 @@
     document.head.appendChild(s);
   }
 
-  // ===== 9. عند اختيار ثيم =====
+  // ===== 10. عند اختيار ثيم =====
   const origApplyTheme = window.applyTheme;
   window.applyTheme = function(i) {
     bgMode = 'theme';
@@ -341,9 +373,8 @@
     addControls();
   };
 
-  // ===== 10. مدة شاشة الدخول 3 ثواني =====
+  // ===== 11. مدة شاشة الدخول 3 ثواني =====
   function shortenSplash() {
-    // نغير المهلة اللي كانت 5 ثواني إلى 3 ثواني
     let splash = document.getElementById('splash');
     if (!splash) return;
     setTimeout(() => {
@@ -356,10 +387,11 @@
     }, 3000);
   }
 
-  // ===== 11. التشغيل =====
+  // ===== 12. التشغيل =====
   function init() {
     addStyles();
     applyBackground();
+    liftContent();
     addSnow();
     addLights();
     renderThemes();
@@ -367,6 +399,7 @@
     if (musicOn) { musicOn = false; localStorage.setItem('musicOn','0'); }
     updateMusicButton();
     shortenSplash();
+    setTimeout(liftContent, 500);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
