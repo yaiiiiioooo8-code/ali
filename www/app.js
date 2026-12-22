@@ -1,12 +1,10 @@
 // ===== APP.JS — الذكاء الاصطناعي كروب B =====
 'use strict';
 
-// ===== الثوابت =====
 const REPO = 'yaiiiioooo8-code/ali';
 const DATA_FILE = 'ali-data.json';
 const OWNER_PIN = '229987';
 
-// ===== المتغيرات =====
 let subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
 let lecs = JSON.parse(localStorage.getItem('lectures') || '[]');
 let qas = JSON.parse(localStorage.getItem('qas') || '[]');
@@ -19,7 +17,6 @@ let secSubjects = JSON.parse(localStorage.getItem('secSubjects') || 'null') || {
 let cur = {lectures:'عام', questions:'عام', exams:'عام', taskheet:'عام'};
 let qi = 0;
 
-// ===== أدوات =====
 const $ = id => document.getElementById(id);
 
 function store(k, v) {
@@ -28,11 +25,10 @@ function store(k, v) {
     localStorage.setItem('localUpdated', Date.now());
     pushData();
   } catch(e) {
-    alert('الملف كبير جداً، استخدم Google Drive');
+    alert('الذاكرة ممتلئة، استخدم Google Drive');
   }
 }
 
-// ===== شاشة الدخول =====
 function initSplash() {
   const splash = $('splash');
   if (!splash) return;
@@ -46,12 +42,9 @@ function initSplash() {
   }, 3000);
 }
 
-// ===== نظام المالك =====
 let ownerClicks = 0;
 function initOwner() {
-  if (localStorage.getItem('isOwner')) {
-    document.body.classList.add('owner');
-  }
+  if (localStorage.getItem('isOwner')) document.body.classList.add('owner');
   const dot = $('ownerDot');
   if (dot) {
     dot.onclick = () => {
@@ -71,15 +64,12 @@ function initOwner() {
           localStorage.setItem('isOwner', '1');
           alert('✅ أنت بوضع المالك');
           renderAll();
-        } else {
-          alert('❌ الرمز غلط');
-        }
+        } else alert('❌ الرمز غلط');
       }
     };
   }
 }
 
-// ===== الصفحات =====
 function showPage(id, el) {
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id));
   document.querySelectorAll('nav div').forEach(d => d.classList.remove('on'));
@@ -88,14 +78,12 @@ function showPage(id, el) {
   drawFolders();
 }
 
-// ===== العداد =====
 function tick() {
   let n = new Date();
   if ($('clock')) $('clock').textContent = n.toLocaleTimeString('en-GB');
   if ($('dateLine')) $('dateLine').textContent = n.toLocaleDateString('ar-IQ', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 }
 
-// ===== المذاكرة =====
 let studySec = +(localStorage.getItem('studySec') || 0);
 let studyRun = null;
 function drawStudy() {
@@ -106,8 +94,7 @@ function drawStudy() {
 }
 function studyToggle() {
   if (studyRun) {
-    clearInterval(studyRun);
-    studyRun = null;
+    clearInterval(studyRun); studyRun = null;
     $('studyBtn').textContent = '▶️ أكمل المذاكرة';
   } else {
     studyRun = setInterval(() => {
@@ -118,13 +105,43 @@ function studyToggle() {
     $('studyBtn').textContent = '⏸️ إيقاف';
   }
 }
-function studyReset() {
-  studySec = 0;
-  localStorage.setItem('studySec', 0);
-  drawStudy();
+function studyReset() { studySec = 0; localStorage.setItem('studySec', 0); drawStudy(); }
+
+// ===== رفع ملف إلى GitHub =====
+async function uploadToGithub(file, prefix) {
+  let token = localStorage.getItem('ghToken');
+  if (!token) { alert('اربط GitHub أول من زر 🔑'); return null; }
+  return new Promise((resolve) => {
+    let reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        let base64 = reader.result.split(',')[1];
+        let cleanName = file.name.replace(/[^\w.\-]+/g, '_');
+        let path = prefix + '/' + Date.now() + '-' + cleanName;
+        let res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + path, {
+          method: 'PUT',
+          headers: {
+            Authorization: 'Bearer ' + token,
+            Accept: 'application/vnd.github+json'
+          },
+          body: JSON.stringify({ message: 'رفع ' + file.name, content: base64 })
+        });
+        if (!res.ok) {
+          alert('فشل الرفع، رمز الخطأ: ' + res.status);
+          resolve(null);
+          return;
+        }
+        let url = 'https://raw.githubusercontent.com/' + REPO + '/main/' + path;
+        resolve(url);
+      } catch(e) {
+        alert('خطأ: ' + e.message);
+        resolve(null);
+      }
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
-// ===== الاقتباسات =====
 const DEFQ = ['العلم في الصغر كالنقش على الحجر','من جدّ وجد، ومن زرع حصد','الوقت كالسيف إن لم تقطعه قطعك','اطلبوا العلم من المهد إلى اللحد'];
 quotes = quotes.filter(x => !DEFQ.includes(x.q));
 function drawQuote() {
@@ -137,26 +154,14 @@ function drawQuote() {
   if ($('quoteTxt')) $('quoteTxt').textContent = '«' + quotes[qi].q + '»';
   if ($('quoteBy')) $('quoteBy').textContent = quotes[qi].a ? '— ' + quotes[qi].a : '';
 }
-function nextQuote() {
-  if (!quotes.length) return;
-  qi = (qi + 1) % quotes.length;
-  drawQuote();
-}
+function nextQuote() { if (!quotes.length) return; qi = (qi + 1) % quotes.length; drawQuote(); }
 function addQuote() {
-  let q = prompt('اكتب الاقتباس');
-  if (!q) return;
+  let q = prompt('اكتب الاقتباس'); if (!q) return;
   let a = prompt('من قائله؟ (اختياري)') || '';
-  quotes.push({q, a});
-  qi = quotes.length - 1;
-  store('quotes', quotes);
-  drawQuote();
+  quotes.push({q, a}); qi = quotes.length - 1;
+  store('quotes', quotes); drawQuote();
 }
-function delQuote() {
-  if (!quotes.length) return;
-  quotes.splice(qi, 1);
-  store('quotes', quotes);
-  drawQuote();
-}
+function delQuote() { if (!quotes.length) return; quotes.splice(qi, 1); store('quotes', quotes); drawQuote(); }
 
 // ===== المواد =====
 function renderSubjects() {
@@ -191,44 +196,36 @@ function renderSubjects() {
 }
 function saveS(){ store('subjects', subjects); renderSubjects(); }
 function addSubject(){
-  let ar = prompt('اسم المادة بالعربي');
-  if (!ar) return;
+  let ar = prompt('اسم المادة بالعربي'); if (!ar) return;
   subjects.push({ar, en: prompt('English name') || '', pdfs: []});
   saveS();
 }
-function delS(i){
-  if (!confirm('حذف المادة وكل ملفاتها؟')) return;
-  subjects.splice(i, 1);
-  saveS();
-}
+function delS(i){ if (!confirm('حذف المادة وكل ملفاتها؟')) return; subjects.splice(i, 1); saveS(); }
 function renameS(i){
-  let ar = prompt('اسم المادة', subjects[i].ar);
-  if (ar) subjects[i].ar = ar;
-  let en = prompt('English name', subjects[i].en || '');
-  if (en !== null) subjects[i].en = en;
+  let ar = prompt('اسم المادة', subjects[i].ar); if (ar) subjects[i].ar = ar;
+  let en = prompt('English name', subjects[i].en || ''); if (en !== null) subjects[i].en = en;
   saveS();
 }
-function delPdf(i, j){
-  if (!confirm('حذف الملف؟')) return;
-  subjects[i].pdfs.splice(j, 1);
-  saveS();
-}
-function addPdf(i, input){
+function delPdf(i, j){ if (!confirm('حذف الملف؟')) return; subjects[i].pdfs.splice(j, 1); saveS(); }
+
+// رفع PDF عبر GitHub
+async function addPdf(i, input){
   let files = [...input.files];
   input.value = '';
-  files.forEach(f => {
-    if (f.size > 5000000) { alert('الملف كبير'); return; }
-    let r = new FileReader();
-    r.onload = e => {
-      (subjects[i].pdfs = subjects[i].pdfs || []).push({name: f.name, data: e.target.result});
+  if (!files.length) return;
+  if (!localStorage.getItem('ghToken')) { alert('اربط GitHub أول من زر 🔑'); return; }
+  for (let f of files) {
+    alert('جاي أرفع ' + f.name + ' ... انتظر');
+    let url = await uploadToGithub(f, 'files');
+    if (url) {
+      (subjects[i].pdfs = subjects[i].pdfs || []).push({ name: f.name, data: url });
       saveS();
-    };
-    r.readAsDataURL(f);
-  });
+      alert('✅ انرفع: ' + f.name);
+    }
+  }
 }
 function addDrivePdf(i){
-  let u = prompt('رابط Google Drive');
-  if (!u) return;
+  let u = prompt('رابط Google Drive'); if (!u) return;
   let m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/);
   if (!m) return alert('رابط غلط');
   let name = prompt('اسم الملف') || 'ملف PDF';
@@ -241,8 +238,7 @@ function addDrivePdf(i){
 
 // ===== المحاضرات =====
 function drawLecs(){
-  let el = $('lecList');
-  if (!el) return;
+  let el = $('lecList'); if (!el) return;
   let filtered = lecs.filter(l => (l.subj || 'عام') === cur.lectures);
   el.innerHTML = filtered.map(l => {
     let i = lecs.indexOf(l);
@@ -262,35 +258,30 @@ function drawLecs(){
   }).join('') || '<p style="text-align:center;opacity:.6">ماكو محاضرات بعد</p>';
 }
 function saveLecs(){ store('lectures', lecs); drawLecs(); }
-function delLec(i){
-  if (!confirm('حذف المحاضرة؟')) return;
-  lecs.splice(i, 1);
-  saveLecs();
-}
+function delLec(i){ if (!confirm('حذف المحاضرة؟')) return; lecs.splice(i, 1); saveLecs(); }
 function addYoutube(){
-  let u = prompt('رابط اليوتيوب');
-  if (!u) return;
+  let u = prompt('رابط اليوتيوب'); if (!u) return;
   let m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?[^ ]*v=|shorts\/|embed\/|live\/|v\/))([\w-]{6,})/);
   if (!m) return alert('رابط غلط');
   lecs.push({subj: cur.lectures, title: prompt('عنوان المحاضرة') || 'محاضرة', yt: m[1]});
   saveLecs();
 }
-function uploadVids(input){
-  let files = [...input.files];
-  input.value = '';
-  files.forEach(f => {
-    if (f.size > 6000000) { alert('الفيديو كبير'); return; }
-    let r = new FileReader();
-    r.onload = e => {
-      lecs.push({subj: cur.lectures, title: f.name, data: e.target.result});
+async function uploadVids(input){
+  let files = [...input.files]; input.value = '';
+  if (!files.length) return;
+  if (!localStorage.getItem('ghToken')) { alert('اربط GitHub أول'); return; }
+  for (let f of files) {
+    alert('جاي أرفع الفيديو ' + f.name + ' ... انتظر');
+    let url = await uploadToGithub(f, 'videos');
+    if (url) {
+      lecs.push({subj: cur.lectures, title: f.name, data: url});
       saveLecs();
-    };
-    r.readAsDataURL(f);
-  });
+      alert('✅ انرفع الفيديو');
+    }
+  }
 }
 function addLecDrive(){
-  let u = prompt('رابط فيديو Google Drive');
-  if (!u) return;
+  let u = prompt('رابط فيديو Google Drive'); if (!u) return;
   let m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/);
   if (!m) return alert('رابط غلط');
   lecs.push({
@@ -303,8 +294,7 @@ function addLecDrive(){
 
 // ===== الأسئلة =====
 function drawQAs(){
-  let el = $('qaList');
-  if (!el) return;
+  let el = $('qaList'); if (!el) return;
   let filtered = qas.filter(q => (q.subj || 'عام') === cur.questions);
   el.innerHTML = filtered.map(q => {
     let i = qas.indexOf(q);
@@ -320,17 +310,13 @@ function drawQAs(){
 }
 function delQA(i){ qas.splice(i, 1); store('qas', qas); drawQAs(); }
 function addQA(){
-  let q = prompt('السؤال');
-  if (!q) return;
-  let a = prompt('الجواب');
-  if (!a) return;
+  let q = prompt('السؤال'); if (!q) return;
+  let a = prompt('الجواب'); if (!a) return;
   qas.push({subj: cur.questions, q, a});
-  store('qas', qas);
-  drawQAs();
+  store('qas', qas); drawQAs();
 }
 function drawQs(){
-  let el = $('qaList');
-  if (!el) return;
+  let el = $('qaList'); if (!el) return;
   let filtered = qs.filter(q => (q.subj || 'عام') === cur.questions);
   el.innerHTML = filtered.map(q => {
     if (q.type && q.type.startsWith('image')) {
@@ -342,8 +328,7 @@ function drawQs(){
 
 // ===== الاختبارات =====
 function drawExams(){
-  let el = $('examList');
-  if (!el) return;
+  let el = $('examList'); if (!el) return;
   let filtered = exams.filter(e => (e.subj || 'عام') === cur.exams);
   el.innerHTML = filtered.map(e => {
     let i = exams.indexOf(e);
@@ -365,21 +350,18 @@ function answerExam(btn, i, j){
 }
 function delExam(i){ exams.splice(i, 1); store('exams', exams); drawExams(); }
 function addExam(){
-  let q = prompt('السؤال');
-  if (!q) return;
+  let q = prompt('السؤال'); if (!q) return;
   let opts = [prompt('خيار 1'), prompt('خيار 2'), prompt('خيار 3')];
   if (opts.some(o => !o)) return;
   let c = +prompt('رقم الصح (1-3)') - 1;
   if (c < 0 || c > 2) return alert('اكتب 1 أو 2 أو 3');
   exams.push({subj: cur.exams, q, opts, correct: c});
-  store('exams', exams);
-  drawExams();
+  store('exams', exams); drawExams();
 }
 
 // ===== تسخيت =====
 function drawImgs(){
-  let el = $('gallery');
-  if (!el) return;
+  let el = $('gallery'); if (!el) return;
   let filtered = imgs.filter(x => String((x.subj || 'عام')).trim() === String(cur.taskheet).trim());
   el.innerHTML = filtered.map(x => {
     let i = imgs.indexOf(x);
@@ -394,24 +376,23 @@ function drawImgs(){
   }).join('') || '<p style="text-align:center;opacity:.6">ماكو صور</p>';
 }
 function delImg(i){ imgs.splice(i, 1); store('taskheetImgs', imgs); drawImgs(); }
-function uploadImgs(input){
-  let files = [...input.files];
-  input.value = '';
-  files.forEach(f => {
-    let r = new FileReader();
-    r.onload = e => {
-      imgs.push({src: e.target.result, subj: cur.taskheet});
+async function uploadImgs(input){
+  let files = [...input.files]; input.value = '';
+  if (!files.length) return;
+  if (!localStorage.getItem('ghToken')) { alert('اربط GitHub أول'); return; }
+  for (let f of files) {
+    let url = await uploadToGithub(f, 'images');
+    if (url) {
+      imgs.push({src: url, subj: cur.taskheet});
       store('taskheetImgs', imgs);
       drawImgs();
-    };
-    r.readAsDataURL(f);
-  });
+    }
+  }
 }
 
 // ===== يوم الفاينل =====
 function drawFinal(){
-  let el = $('finalList');
-  if (!el) return;
+  let el = $('finalList'); if (!el) return;
   el.innerHTML = finalSubs.length ? finalSubs.map((s, i) => `
     <div class="card">
       <h3>📚 ${s.ar}</h3>
@@ -432,36 +413,63 @@ function drawFinal(){
 }
 function saveFinal(){ store('finalSubs', finalSubs); drawFinal(); }
 function addFinalSub(){
-  let ar = prompt('اسم المادة');
-  if (!ar) return;
+  let ar = prompt('اسم المادة'); if (!ar) return;
   finalSubs.push({ar, items: []});
   saveFinal();
 }
-function delFinalSub(i){
-  if (!confirm('حذف المادة؟')) return;
-  finalSubs.splice(i, 1);
-  saveFinal();
-}
+function delFinalSub(i){ if (!confirm('حذف المادة؟')) return; finalSubs.splice(i, 1); saveFinal(); }
 
-// ===== المجلدات =====
+// ===== المجلدات + زر إضافة مادة في كل قسم =====
 function drawFolders(){
   ['lectures', 'questions', 'exams', 'taskheet'].forEach(sec => {
     let el = $('fold-' + sec);
     if (!el) return;
     let folders = ['عام', ...(secSubjects[sec] || [])];
     if (!folders.includes(cur[sec])) cur[sec] = 'عام';
+    let titles = {lectures:'المحاضرات', questions:'الأسئلة', exams:'الاختبارات', taskheet:'تسخيت'};
     el.innerHTML = folders.map(n => `
       <button class="btn small" style="${cur[sec]==n?'background:var(--accent);color:#111':''}" onclick="pickSub('${sec}','${n}')">${n}</button>
-    `).join(' ') + `<p style="opacity:.7;font-size:12px;margin-top:10px">داخل: <b>${cur[sec]}</b></p>`;
+    `).join(' ')
+      + (cur[sec] != 'عام' ? `<button class="btn small del ownerOnly" onclick="delSecSub('${sec}')">🗑 حذف ${cur[sec]}</button>` : '')
+      + `<p style="opacity:.7;font-size:12px;margin-top:10px">داخل: <b>${cur[sec]}</b></p>`
+      + `<button class="btn small ownerOnly" onclick="addSecSub('${sec}')">+ إضافة مادة</button>`;
   });
 }
+
 function pickSub(sec, n){
   cur[sec] = n;
   drawFolders();
   drawLecs(); drawQAs(); drawQs(); drawExams(); drawImgs();
 }
 
-// ===== التحميل (Capacitor) =====
+function addSecSub(sec){
+  let ar = prompt('اسم المادة الجديدة'); if (!ar) return;
+  ar = ar.trim();
+  secSubjects[sec] = secSubjects[sec] || [];
+  if (!secSubjects[sec].includes(ar)) secSubjects[sec].push(ar);
+  store('secSubjects', secSubjects);
+  cur[sec] = ar;
+  drawFolders();
+  pickSub(sec, ar);
+  alert('✅ انضافت مادة: ' + ar);
+}
+
+function delSecSub(sec){
+  let n = cur[sec];
+  if (n == 'عام') return;
+  if (!confirm('حذف مادة ' + n + ' من هذا القسم فقط؟')) return;
+  secSubjects[sec] = (secSubjects[sec] || []).filter(x => x != n);
+  if (sec == 'lectures') { lecs = lecs.filter(x => (x.subj || 'عام') != n); store('lectures', lecs); drawLecs(); }
+  if (sec == 'questions') { qas = qas.filter(x => (x.subj || 'عام') != n); store('qas', qas); drawQAs(); }
+  if (sec == 'exams') { exams = exams.filter(x => (x.subj || 'عام') != n); store('exams', exams); drawExams(); }
+  if (sec == 'taskheet') { imgs = imgs.filter(x => ((typeof x == 'string' ? 'عام' : x.subj) || 'عام') != n); store('taskheetImgs', imgs); drawImgs(); }
+  cur[sec] = 'عام';
+  store('secSubjects', secSubjects);
+  drawFolders();
+  pickSub(sec, 'عام');
+}
+
+// ===== التحميل =====
 async function downloadFile(url, filename, mode){
   try {
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
@@ -510,13 +518,10 @@ function pushData(){
     try {
       let data = {
         updated: Date.now(),
-        subjects, lecs, qas, qs, exams, imgs, finalSubs, quotes
+        subjects, lecs, qas, qs, exams, imgs, finalSubs, quotes, secSubjects
       };
       let content = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-      let headers = {
-        Authorization: 'Bearer ' + token,
-        Accept: 'application/vnd.github+json'
-      };
+      let headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
       let sha;
       let r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DATA_FILE}`, {headers});
       if (r.ok) sha = (await r.json()).sha;
@@ -541,6 +546,7 @@ async function pullData(){
     if (d.imgs) imgs = d.imgs;
     if (d.finalSubs) finalSubs = d.finalSubs;
     if (d.quotes) quotes = d.quotes;
+    if (d.secSubjects) secSubjects = d.secSubjects;
     localStorage.setItem('subjects', JSON.stringify(subjects));
     localStorage.setItem('lectures', JSON.stringify(lecs));
     localStorage.setItem('qas', JSON.stringify(qas));
@@ -548,6 +554,7 @@ async function pullData(){
     localStorage.setItem('taskheetImgs', JSON.stringify(imgs));
     localStorage.setItem('finalSubs', JSON.stringify(finalSubs));
     localStorage.setItem('quotes', JSON.stringify(quotes));
+    localStorage.setItem('secSubjects', JSON.stringify(secSubjects));
     renderAll();
   } catch(e) {}
 }
@@ -566,7 +573,6 @@ function renderAll(){
   drawStudy();
 }
 
-// مهم: app.js لا يطبق الثيمات — winter.js يتولاها
 document.addEventListener('DOMContentLoaded', () => {
   initSplash();
   initOwner();
