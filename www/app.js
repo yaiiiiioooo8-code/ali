@@ -197,26 +197,63 @@ function openAddModal(lecture){
   byId('uploadProgressBox').classList.add('hide');
   byId('addModal').classList.add('on');
 }
+
+/* رفع الفيديو بعدة خوادم لتجاوز CORS في أندرويد */
 function uploadToCatbox(file,onProgress){
   return new Promise(function(resolve,reject){
-    var fd=new FormData();
-    fd.append('reqtype','fileupload');
-    fd.append('fileToUpload',file);
-    var xhr=new XMLHttpRequest();
-    xhr.open('POST','https://catbox.moe/user/api.php',true);
-    xhr.upload.onprogress=function(e){if(e.lengthComputable&&onProgress)onProgress(Math.round((e.loaded/e.total)*100));};
-    xhr.onload=function(){
-      if(xhr.status>=200&&xhr.status<300&&xhr.responseText.indexOf('http')===0)resolve(xhr.responseText.trim());
-      else reject(new Error('فشل الرفع: '+xhr.responseText));
-    };
-    xhr.onerror=function(){reject(new Error('خطأ شبكة'));};
-    xhr.send(fd);
+    var servers = [
+      {
+        name:'litterbox',
+        url:'https://litterbox.catbox.moe/resources/internals/api.php',
+        build:function(fd){
+          fd.append('reqtype','fileupload');
+          fd.append('time','72h');
+          fd.append('fileToUpload',file);
+        }
+      },
+      {
+        name:'0x0.st',
+        url:'https://0x0.st',
+        build:function(fd){
+          fd.append('file',file);
+        }
+      }
+    ];
+    var idx = 0;
+    function tryNext(lastErr){
+      if(idx >= servers.length){
+        reject(lastErr || new Error('فشلت جميع خوادم الرفع'));
+        return;
+      }
+      var srv = servers[idx++];
+      var fd = new FormData();
+      srv.build(fd);
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', srv.url, true);
+      xhr.upload.onprogress = function(e){
+        if(e.lengthComputable && onProgress) onProgress(Math.round((e.loaded/e.total)*100));
+      };
+      xhr.onload = function(){
+        var txt = (xhr.responseText || '').trim();
+        if(xhr.status >= 200 && xhr.status < 300 && txt.indexOf('http') === 0){
+          resolve(txt);
+        } else {
+          tryNext(new Error(srv.name + ' فشل: ' + txt));
+        }
+      };
+      xhr.onerror = function(){
+        tryNext(new Error(srv.name + ' خطأ شبكة'));
+      };
+      xhr.send(fd);
+    }
+    tryNext(null);
   });
 }
+
 function pickLocalVideo(){byId('localVideoInput').click();}
 function onLocalVideoChange(e){
   var f=e.target.files[0];if(!f)return;
-  if(f.size>200*1024*1024){alert('الحد 200MB. استخدم رابط للفيديو الكبير.');selectedLocalFile=null;return;}
+  if(f.size>1024*1024*1024){alert('الحد 1GB.');selectedLocalFile=null;return;}
   selectedLocalFile=f;
   byId('uploadStatus').textContent='تم اختيار: '+f.name+' ('+Math.round(f.size/1024/1024)+'MB)';
 }
