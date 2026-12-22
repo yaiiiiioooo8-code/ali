@@ -82,7 +82,7 @@
       <input type="file" accept="video/*" multiple hidden onchange="uploadVids(this)">
     </label>
     <button class="btn ownerOnly" onclick="addYoutube()">▶️ إضافة يوتيوب</button>
-    <button class="btn ownerOnly" onclick="addLecDrive()">☁️ إضافة من Drive</button>
+    <button class="btn ownerOnly" onclick="addLecDrive()">☁️ إضافة من رابط</button>
     <div id="lecList"></div>
   </section>
 
@@ -123,6 +123,14 @@
     <button class="btn ownerOnly" onclick="addFinalSub()">+ إضافة مادة</button>
   </section>
 
+  <!-- ⬇️ التحميلات -->
+  <section id="downloads" class="page">
+    <h2>⬇️ التحميلات</h2>
+    <p class="sub">الملفات المحملة — تشتغل بدون إنترنت</p>
+    <div id="downloadsList"></div>
+    <button class="btn del" onclick="clearDownloads()">🗑 حذف الكل</button>
+  </section>
+
   <!-- شريط التنقل -->
   <nav>
     <div class="on" onclick="showPage('home',this)">⌂<br>الرئيسية</div>
@@ -132,6 +140,7 @@
     <div onclick="showPage('exams',this)">📝<br>الاختبارات</div>
     <div onclick="showPage('taskheet',this)">🔥<br>تسخيت</div>
     <div onclick="showPage('finalDay',this)">🎓<br>الفاينل</div>
+    <div onclick="showPage('downloads',this)">⬇️<br>التحميلات</div>
   </nav>
 </div>
 
