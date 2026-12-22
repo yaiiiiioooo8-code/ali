@@ -43,7 +43,77 @@ jobs:
           if ! grep -q "TTS_SERVICE" $MANIFEST; then
             sed -i 's|</manifest>|<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries></manifest>|' $MANIFEST
           fi
-          echo "Manifest patched"
+
+      - name: Patch MainActivity (Offline download inside app)
+        run: |
+          mkdir -p android/app/src/main/java/com/edison/app
+          cat > android/app/src/main/java/com/edison/app/MainActivity.java <<'EOF'
+          package com.edison.app;
+
+          import android.app.DownloadManager;
+          import android.content.Context;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import android.widget.Toast;
+          import com.getcapacitor.BridgeActivity;
+          import java.io.File;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView webView = this.getBridge().getWebView();
+                  webView.addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void downloadVideo(final String url, final String fileName) {
+                          runOnUiThread(new Runnable() {
+                              @Override
+                              public void run() {
+                                  try {
+                                      DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+                                      request.setTitle(fileName);
+                                      request.setDescription("جارٍ تنزيل المحاضرة...");
+                                      request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                                      request.setDestinationInExternalFilesDir(MainActivity.this, Environment.DIRECTORY_MOVIES, "lectures/" + fileName);
+                                      DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                                      dm.enqueue(request);
+                                      Toast.makeText(MainActivity.this, "بدأ التنزيل داخل التطبيق: " + fileName, Toast.LENGTH_SHORT).show();
+                                  } catch (Exception e) {
+                                      Toast.makeText(MainActivity.this, "فشل التنزيل: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                  }
+                              }
+                          });
+                      }
+
+                      @JavascriptInterface
+                      public String getLocalVideoUrl(String fileName) {
+                          try {
+                              File dir = new File(getExternalFilesDir(Environment.DIRECTORY_MOVIES), "lectures");
+                              File file = new File(dir, fileName);
+                              if (file.exists() && file.length() > 1000) {
+                                  return MainActivity.this.getBridge().getLocalUrl() + "/_capacitor_file_" + file.getAbsolutePath();
+                              }
+                          } catch (Exception e) {}
+                          return "";
+                      }
+
+                      @JavascriptInterface
+                      public boolean isDownloaded(String fileName) {
+                          try {
+                              File dir = new File(getExternalFilesDir(Environment.DIRECTORY_MOVIES), "lectures");
+                              File file = new File(dir, fileName);
+                              return file.exists() && file.length() > 1000;
+                          } catch (Exception e) {
+                              return false;
+                          }
+                      }
+                  }, "AndroidDownloader");
+              }
+          }
+          EOF
 
       - name: Add Maven mirror (fix 429)
         run: |
