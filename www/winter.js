@@ -1,4 +1,4 @@
-// ===== WINTER.JS — الحفظ الثابت + تصحيح ألوان الثيمات =====
+// ===== WINTER.JS — ثلج + أضواء + خلفية + ثيمات + حفظ دائم =====
 (function() {
   'use strict';
 
@@ -13,7 +13,6 @@
   musicAudio.loop = true;
   musicAudio.volume = 0.55;
 
-  // ===== قائمة الثيمات الصحيحة (كل دائرة تطابق لونها الحقيقي) =====
   const MY_THEMES = [
     {name:'أخضر ليموني', bg:'#070b1d', card:'#24103f', card2:'#3b1d63', accent:'#b7f34a', nav:'#1c0b33', txt:'#fff'},
     {name:'ذهبي',       bg:'#0a1428', card:'#12233f', card2:'#1b3358', accent:'#ffd166', nav:'#0d1b33', txt:'#fff'},
@@ -29,7 +28,9 @@
     {name:'أصفر',       bg:'#1a1a0a', card:'#3d3d15', card2:'#5c5c1f', accent:'#ffff4d', nav:'#2a2a08', txt:'#fff'}
   ];
 
-  // ===== تطبيق الخلفية =====
+  // تعطيل theme القديم من app.js
+  const origApplyTheme = window.applyTheme;
+
   function applyBackground() {
     let st = document.getElementById('bgStrongStyle');
     if (!st) {
@@ -62,7 +63,6 @@
     document.head.appendChild(st);
   }
 
-  // ===== تطبيق ثيم معين بالكامل =====
   function applyThemeColors(t) {
     document.documentElement.style.setProperty('--bg', t.bg);
     document.documentElement.style.setProperty('--card', t.card);
@@ -79,7 +79,6 @@
     addControls();
   }
 
-  // ===== تغيير الخلفية =====
   window.pickCustomBg = function() {
     let inp = document.createElement('input');
     inp.type = 'file';
@@ -124,7 +123,6 @@
     addControls();
   };
 
-  // ===== الثلج =====
   function addSnow() {
     let c = document.getElementById('winterSnow');
     if (!c) {
@@ -156,7 +154,6 @@
     }
   }
 
-  // ===== الأضواء =====
   function addLights() {
     let c = document.getElementById('xmasLights');
     if (!c) {
@@ -197,7 +194,6 @@
     }
   }
 
-  // ===== الموسيقى =====
   function updateMusicButton() {
     let btn = document.getElementById('musicBtn');
     if (btn) btn.textContent = musicOn ? '⏸️ إيقاف الأغنية' : '🎵 تشغيل الأغنية';
@@ -211,7 +207,6 @@
   }
   window.toggleMusic = function() { if (musicOn) pauseMusic(); else playMusic(); };
 
-  // ===== زر ＋ =====
   window.pickCustomTheme = function() {
     let inp = document.createElement('input');
     inp.type = 'color';
@@ -272,7 +267,6 @@
     addControls();
   };
 
-  // ===== توليد الثيمات =====
   function renderThemes() {
     let grid = document.getElementById('themesGrid');
     if (!grid) return;
@@ -291,7 +285,6 @@
       `<button class="themeBtn add" style="background:linear-gradient(135deg,#666,#999)" onclick="window.pickCustomTheme()" title="إضافة ثيم">＋</button>`;
   }
 
-  // ===== أزرار التحكم =====
   function addControls() {
     let grid = document.getElementById('themesGrid');
     if (!grid || !grid.parentElement) return;
@@ -324,7 +317,6 @@
   window.toggleSnow = function() { snowOn = !snowOn; localStorage.setItem('snowOn', snowOn?'1':'0'); addSnow(); addControls(); };
   window.toggleLights = function() { lightsOn = !lightsOn; localStorage.setItem('lightsOn', lightsOn?'1':'0'); addLights(); addControls(); };
 
-  // ===== CSS =====
   function addStyles() {
     if (document.getElementById('winterStyles')) return;
     const s = document.createElement('style');
@@ -355,23 +347,33 @@
     document.head.appendChild(s);
   }
 
-  // ===== عند اختيار ثيم =====
   window.applyTheme = function(i) {
     let t = MY_THEMES[i];
     if (!t) return;
     applyThemeColors(t);
   };
 
-  // ===== منع app.js من تغيير الثيم =====
-  function disableOldTheme() {
-    // إذا app.js يعيد تعريف applyTheme، نجبره على استخدام نسختنا
-    Object.defineProperty(window, 'THEMES', {
-      get: function() { return MY_THEMES; },
-      set: function() {}
-    });
-  }
+  window.restoreWinterState = function() {
+    let savedBgMode = localStorage.getItem('bgMode') || 'default';
+    let savedCustomBg = localStorage.getItem('customBg') || '';
+    let activeIdx = +localStorage.getItem('activeThemeIdx') || 0;
 
-  // ===== مدة الدخول 3 ثواني =====
+    if (savedBgMode === 'custom' && savedCustomBg) {
+      bgMode = 'custom';
+      customBg = savedCustomBg;
+      applyBackground();
+      return;
+    }
+    if (savedBgMode === 'theme') {
+      bgMode = 'theme';
+      let t = MY_THEMES[activeIdx];
+      if (t) applyThemeColors(t);
+      return;
+    }
+    bgMode = 'default';
+    applyBackground();
+  };
+
   function shortenSplash() {
     let splash = document.getElementById('splash');
     if (!splash) return;
@@ -385,27 +387,6 @@
     }, 3000);
   }
 
-  // ===== استعادة الحالة عند الدخول =====
-  function restoreState() {
-    let savedBgMode = localStorage.getItem('bgMode') || 'default';
-    let savedCustomBg = localStorage.getItem('customBg') || '';
-    let activeIdx = +localStorage.getItem('activeThemeIdx') || 0;
-
-    if (savedBgMode === 'custom' && savedCustomBg) {
-      bgMode = 'custom';
-      customBg = savedCustomBg;
-      applyBackground();
-    } else if (savedBgMode === 'theme') {
-      bgMode = 'theme';
-      let t = MY_THEMES[activeIdx];
-      if (t) applyThemeColors(t);
-    } else {
-      bgMode = 'default';
-      applyBackground();
-    }
-  }
-
-  // ===== التشغيل =====
   function init() {
     addStyles();
     liftContent();
@@ -413,7 +394,7 @@
     addLights();
     renderThemes();
     addControls();
-    restoreState();
+    restoreWinterState();
     if (musicOn) { musicOn = false; localStorage.setItem('musicOn','0'); }
     updateMusicButton();
     shortenSplash();
@@ -422,9 +403,9 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  // إعادة تطبيق الحالة بعد 1.5 ثانية (حتى لو app.js حاول يغيرها)
-  setTimeout(restoreState, 1500);
-  setTimeout(restoreState, 3000);
+  setTimeout(window.restoreWinterState, 1500);
+  setTimeout(window.restoreWinterState, 3000);
+  setTimeout(window.restoreWinterState, 5000);
 
   console.log('✅ Winter.js loaded');
 })();
